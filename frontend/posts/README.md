@@ -2,7 +2,7 @@
 
 HTML, CSS và JavaScript thuần. Điểm vào là `frontend/index.html`; mã riêng của feature nằm trong `frontend/posts/`.
 
-Phạm vi: danh sách và phân trang, chi tiết, đăng đồ, sửa và xác nhận xóa. Chưa làm tìm kiếm, bộ lọc, yêu cầu nhận đồ, upload file hoặc chức năng admin.
+Phạm vi: danh sách và phân trang, chi tiết, đăng đồ, sửa và xác nhận xóa. Sprint 2 thêm tìm kiếm, bộ lọc (`filters.js`) và form xin nhận đồ (`request-panel.js`). Chưa làm upload file hoặc chức năng admin.
 
 Nguồn yêu cầu: [Sprint 1 — feature 5 và API Spec mục 8.1–8.7](https://docs.google.com/document/d/1u0SpTMDGBPzuLufJfhPi-YqxivymUaGWS0-HZ_6e0VI/edit?tab=t.0).
 
@@ -46,7 +46,7 @@ Mọi request đi qua `fetch` trong `frontend/js/api/client.js`. Đăng ký, đ�
 
 POST chỉ gửi `title`, `categoryId` (number), `description`, `itemCondition`, `location` và `imageUrl` nếu có. Owner và timestamps do backend xác định; bài mới mặc định `available` tại backend.
 
-PATCH chỉ gửi trường thay đổi, cho phép thêm `status`. Link ảnh để trống khi sửa sẽ giữ ảnh hiện tại vì spec chưa quy định cách xóa ảnh.
+PATCH chỉ gửi trường thay đổi và không gửi `status` (spec 8.17: trạng thái chỉ đổi qua xét duyệt và bàn giao). Link ảnh để trống khi sửa sẽ giữ ảnh hiện tại vì spec chưa quy định cách xóa ảnh.
 
 - `itemCondition`: `new`, `like_new`, `used`.
 - `status`: `available`, `reserved`, `given`.

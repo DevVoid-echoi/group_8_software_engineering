@@ -1,10 +1,9 @@
 import { request } from '../js/api/client.js';
+import { withQuery } from '../js/utils/query.js';
 
 export const getCategories = () => request('/categories');
-export function listPosts({ page = 1, limit = 12 } = {}) {
-  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
-  return request(`/posts?${query}`);
-}
+/** filters: q, categoryId, location, status (spec 8.11) — backend kết hợp bằng AND. */
+export const listPosts = ({ page = 1, limit = 12, ...filters } = {}) => request(withQuery('/posts', { ...filters, page, limit }));
 export const getPost = (id) => request(`/posts/${encodeURIComponent(id)}`);
 export const createPost = (body) => request('/posts', { method: 'POST', body, auth: true });
 export const updatePost = (id, body) => request(`/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body, auth: true });

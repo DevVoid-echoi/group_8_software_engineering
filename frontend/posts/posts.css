@@ -1,6 +1,7 @@
 /* Styles scoped to feature 5. Account pages retain the shared base.css. */
 .posts-page{--color-primary:#285b43;--color-primary-dark:#19442f;--color-border:#e2e6df;--color-bg:#f8f9f6;--color-text:#263b30;--color-muted:#7a827a;--radius:8px;--font:"Segoe UI",Arial,sans-serif;background:var(--color-bg);font-size:15px}
 .posts-page [hidden]{display:none!important}
+.posts-page .activity-nav{width:min(1300px,calc(100% - 48px))}
 .posts-page button,.posts-page input,.posts-page select,.posts-page textarea{font:inherit}
 .posts-page button,.posts-page a{-webkit-tap-highlight-color:transparent}
 .posts-page .btn{padding:11px 19px;font-size:13px;font-weight:600;border-radius:7px}
@@ -154,6 +155,23 @@ dialog::backdrop{background:#17271ec2;backdrop-filter:blur(5px)}
 .post-toast{position:fixed;z-index:100;bottom:28px;left:50%;transform:translateX(-50%);color:#fff;background:#285b43;box-shadow:0 8px 30px #14271d20;border-radius:9px;padding:13px 22px;max-width:calc(100% - 36px);font-size:13px;text-align:center}
 .skip-link{position:fixed;z-index:200;top:10px;left:10px;padding:12px;background:white;transform:translateY(-160%)}
 .skip-link:focus{transform:none}
+.search-form{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;background:#fff;border:1px solid #e4e8df;border-radius:11px;padding:16px;margin-bottom:25px}
+.search-form label{display:grid;gap:6px;font-size:12px;font-weight:600;color:#45513e;min-width:0}
+.search-form input,.search-form select{width:100%;min-width:0;height:40px;border:1px solid #dfe5d7;border-radius:6px;padding:0 11px;background:#fff;color:#34432d;font-size:13px}
+.search-actions{display:flex;gap:8px}
+.search-actions .btn{height:40px;white-space:nowrap}
+.request-panel{margin-top:22px;font-size:13px}
+.request-panel h3{font-size:16px;margin:0 0 14px}
+.request-panel p:not(.form-alert,.field-error){color:#6c7766;margin:0;line-height:1.7}
+.request-panel .form-alert,.detail-copy>.form-alert{font-size:13px;margin-bottom:0}
+.request-panel .detail-actions{margin-top:14px}
+.request-panel fieldset{border:0;padding:0;margin:0}
+.request-panel legend{font-size:12px;font-weight:600;color:#45513e;padding:0;margin-bottom:7px}
+.request-panel .field label.choice{display:flex;align-items:center;gap:8px;font-weight:400;margin-bottom:5px}
+.request-panel .field label.choice input{width:auto;margin:0}
+.detail-actions+.detail-actions{margin-top:10px}
+@media(max-width:1000px){.search-form{grid-template-columns:repeat(2,minmax(0,1fr))}.search-keyword,.search-actions{grid-column:1/-1}.search-actions .btn{flex:1}}
+@media(max-width:480px){.search-form{grid-template-columns:1fr}}
 @media(min-width:1400px){.intro{padding-top:66px;padding-bottom:50px}.card-photo{height:235px}}
 @media(max-width:1000px){.posts-shell{width:calc(100% - 48px)}.posts-page .header-inner{width:calc(100% - 48px)}.header-caption{display:none}.intro{gap:24px;padding-top:40px}.sharing-note{flex-basis:280px;padding:22px 18px}.sharing-note strong{font-size:13px}.sharing-note p{font-size:9px}.cycle-icon{font-size:45px}.intro h1{font-size:34px}.card-photo{height:180px}.post-grid{gap:20px}.card-copy{padding:16px}.card-copy h3{font-size:14px}.card-location{font-size:10px}}
 @media(max-width:760px){.intro{align-items:flex-start;padding-bottom:30px}.sharing-note{display:none}.post-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card-photo{height:210px}.editor-layout{grid-template-columns:1fr}.editor-aside{display:none}.editor-main{padding:35px 25px 25px}.detail-layout{grid-template-columns:1fr}.detail-photo{min-height:280px;height:300px}.detail-copy{padding:28px}.detail-copy h2{font-size:25px}.detail-photo img{object-fit:contain}.posts-footer{flex-wrap:wrap;gap:10px 20px}.footer-note{margin-left:0;flex-basis:100%}.posts-page .nav a[href$="register.html"]{display:none}.posts-page .nav-user{max-width:140px}.posts-page .nav button:not(.create-post-button){display:none}}

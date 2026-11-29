@@ -36,6 +36,21 @@ frontend/
         └── profile.js
 ```
 
+## Sprint 2: tìm kiếm, xin nhận, bàn giao (Feature 7–10)
+
+Làm theo `apispec.md` mục 8.9–8.17. Cần backend cung cấp các API Sprint 2 thì mới chạy được với dữ liệu thật.
+
+| Màn hình | File | Nội dung |
+|---|---|---|
+| Danh sách, chi tiết | `index.html` | Lọc theo tên, loại đồ, khu vực, trạng thái; gửi yêu cầu nhận đồ |
+| Bài đăng của tôi | `pages/my-posts.html` | Lối vào xét duyệt và bàn giao |
+| Yêu cầu nhận đồ | `pages/post-requests.html?postId=` | Chấp nhận, từ chối, để sau |
+| Yêu cầu đã gửi | `pages/my-requests.html` | Theo dõi kết quả, hủy khi còn chờ |
+| Bàn giao | `pages/handover.html?postId=` | Liên hệ, lịch hẹn, hoàn thành hoặc hủy |
+| Lịch sử | `pages/history.html` | Các lượt đã bàn giao |
+
+API mới nằm trong `js/api/requests.api.js`, `handovers.api.js`, `me.api.js`. Phần dùng chung ở `js/utils/` (`ui.js`, `paged-list.js`, `handover-form.js`, `labels.js`, `query.js`).
+
 ## Chạy thử
 
 Frontend gọi API thật bằng `fetch`, không có dữ liệu giả lập, nên cần chạy cả backend. Cách nhanh nhất, từ thư mục gốc repo:
