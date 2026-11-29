@@ -1,7 +1,8 @@
-// Trang "Tài khoản của tôi": hiển thị thông tin từ GET /api/users/me.
+// Trang "Tài khoản của tôi": thông tin từ GET /api/users/me và bài đã đăng từ GET /api/users/me/posts.
 // Cập nhật thông tin tài khoản để sprint sau (spec 8.8).
 import { getMe } from '../api/auth.api.js';
 import { renderHeader } from '../components/header.js';
+import { myPostsList } from '../components/my-posts-list.js';
 import { requireAuth, redirectToLoginExpired, logout } from '../utils/auth-guard.js';
 import { saveUser } from '../utils/storage.js';
 
@@ -12,6 +13,8 @@ if (requireAuth()) init();
 async function init() {
   renderHeader();
   document.getElementById('logout-btn').addEventListener('click', logout);
+  // Tải độc lập: lỗi ở danh sách bài không che thông tin cá nhân và ngược lại.
+  myPostsList(document.getElementById('my-posts'), { headingTag: 'h3' });
 
   const status = document.getElementById('profile-status');
   const card = document.getElementById('profile-card');

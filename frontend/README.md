@@ -43,6 +43,7 @@ Làm theo `apispec.md` mục 8.9–8.17. Cần backend cung cấp các API Sprin
 | Màn hình | File | Nội dung |
 |---|---|---|
 | Danh sách, chi tiết | `index.html` | Lọc theo tên, loại đồ, khu vực, trạng thái; gửi yêu cầu nhận đồ |
+| Trang cá nhân | `pages/profile.html` | Thông tin cá nhân và các bài đã đăng |
 | Bài đăng của tôi | `pages/my-posts.html` | Lối vào xét duyệt và bàn giao |
 | Yêu cầu nhận đồ | `pages/post-requests.html?postId=` | Chấp nhận, từ chối, để sau |
 | Yêu cầu đã gửi | `pages/my-requests.html` | Theo dõi kết quả, hủy khi còn chờ |

@@ -6,6 +6,7 @@
   <title>Tài khoản của tôi | Cho & Nhận</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/flow.css">
   <script type="module" src="../js/pages/profile.js"></script>
 </head>
 <body>
@@ -37,6 +38,14 @@
                 title="Sẽ có ở sprint sau">Sửa thông tin (sprint sau)</button>
         <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
       </div>
+    </section>
+
+    <section class="profile-posts" aria-labelledby="my-posts-title">
+      <div class="profile-posts-head">
+        <h2 id="my-posts-title">Bài đã đăng</h2>
+        <a class="btn btn-primary" href="../index.html?compose=1">+ Đăng đồ</a>
+      </div>
+      <div id="my-posts"></div>
     </section>
   </main>
 </body>
