@@ -1,11 +1,19 @@
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlsplit
 
-from pydantic import BeforeValidator, Field, StringConstraints, field_validator, model_validator
+from pydantic import BeforeValidator, Field, StringConstraints, field_validator
 
 from app.categories.schemas import CategoryOut
-from app.core.errors import FIELD_LABELS, SELECT_FIELDS
-from app.core.schemas import PG_INT_MAX, CamelModel, UtcDatetime, vi_error
+from app.core.schemas import (
+    PG_INT_MAX,
+    CamelModel,
+    ListQuery,
+    Pagination,
+    UserBrief,
+    UtcDatetime,
+    reject_null,
+    vi_error,
+)
 
 # Giá trị cố định theo spec 8.2, khớp CHECK trong database/schema.sql.
 ItemCondition = Literal["new", "like_new", "used"]
@@ -54,43 +62,30 @@ class PostUpdateRequest(CamelModel):
     item_condition: ItemCondition | None = None
     location: Location | None = None
     image_url: ImageUrl = None
-    status: PostStatus | None = None
+    # Sprint 2 (doc 8.17): không còn sửa status ở đây. Gửi lên (giá trị gì cũng vậy) thì trả 409,
+    # vì trạng thái bài chỉ đổi qua chấp nhận yêu cầu, xác nhận bàn giao và hủy bàn giao.
+    status: Any = Field(default=None, description="Không dùng nữa: gửi trường này sẽ bị trả 409")
 
-    @field_validator("title", "category_id", "description", "item_condition", "location", "status", mode="before")
-    @classmethod
-    def _reject_null(cls, value, info):
-        # Chỉ chạy với trường FE có gửi lên. Các trường bắt buộc không được gửi null.
-        if value is None:
-            field = {"category_id": "categoryId", "item_condition": "itemCondition"}.get(info.field_name, info.field_name)
-            verb = "chọn" if field in SELECT_FIELDS else "nhập"
-            raise vi_error(f"Vui lòng {verb} {FIELD_LABELS[field]}")
-        return value
+    _no_null = field_validator("title", "category_id", "description", "item_condition", "location",
+                               mode="before")(reject_null)
 
 
-class PostListQuery(CamelModel):
-    """Tham số lọc của GET /api/posts. Tham số để trống (?q=) coi như không lọc."""
+class PostListQuery(ListQuery):
+    """Tham số lọc của GET /api/posts (doc 8.11), các điều kiện kết hợp bằng AND."""
 
     category_id: CategoryId | None = None
     location: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=255)] = None
     status: PostStatus | None = None
     q: Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=150)] = None
-    page: Annotated[int, Field(ge=1, le=100_000)] = 1
-    limit: Annotated[int, Field(ge=1)] = 12  # lớn hơn 50 thì tự hạ xuống 50 (spec: tối đa 50)
 
-    @model_validator(mode="before")
-    @classmethod
-    def _blank_to_none(cls, data):
-        if isinstance(data, dict):
-            return {k: v for k, v in data.items() if not (isinstance(v, str) and not v.strip())}
-        return data
+
+class MyPostsQuery(ListQuery):
+    """GET /api/users/me/posts (doc 8.10)."""
+
+    status: PostStatus | None = None
 
 
 # ---------- Response ----------
-
-class OwnerOut(CamelModel):
-    id: int
-    full_name: str
-
 
 class PostOut(CamelModel):
     """Object Post đầy đủ theo spec 8.4 (chi tiết, tạo, sửa)."""
@@ -103,7 +98,7 @@ class PostOut(CamelModel):
     image_url: str | None
     status: str
     category: CategoryOut
-    owner: OwnerOut
+    owner: UserBrief
     created_at: UtcDatetime
     updated_at: UtcDatetime
 
@@ -118,13 +113,6 @@ class PostSummaryOut(CamelModel):
     status: str
     category: CategoryOut
     created_at: UtcDatetime
-
-
-class Pagination(CamelModel):
-    page: int
-    limit: int
-    total: int
-    total_pages: int
 
 
 class PostListResponse(CamelModel):

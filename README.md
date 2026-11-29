@@ -6,7 +6,8 @@ Web trao tặng đồ cũ, Sprint 1.
 |---|---|---|
 | `frontend/` | HTML + CSS + JS thuần | [frontend/README.md](frontend/README.md) |
 | `backend/` | Python + FastAPI | [backend/README.md](backend/README.md) |
-| `database/` | Schema PostgreSQL + danh mục | [database/README.md](database/README.md) |
+| `database/` | Schema PostgreSQL + danh mục + migration | [database/README.md](database/README.md) |
+| `docs/` | Danh sách API và mã lỗi của sprint | [docs/api-sprint2.md](docs/api-sprint2.md) |
 
 ## Chạy cả dự án
 
@@ -56,7 +57,12 @@ Cả hai script đều:
 
 Tài khoản mẫu: `a@gmail.com`, `b@gmail.com`, `c@gmail.com`, `admin@gmail.com`, mật khẩu chung `matkhau123`.
 
-### 3. Database còn trống?
+### 3. Database còn trống hoặc vẫn ở Sprint 1?
+
+**DB đang chạy Sprint 1** (chưa có bảng `receive_requests`, `handovers`): chạy `database/migrations/sprint2.sql`
+trong Supabase SQL Editor, **không** chạy lại `init.sql` vì file đó xóa bảng cũ. Xem [database/README.md](database/README.md) mục 4.
+
+**DB trống**:
 
 Chạy `database/init.sql` trên Supabase (SQL Editor), rồi tạo tài khoản và bài đăng mẫu.
 Lệnh này cần `backend/.venv`, nên chạy script ở bước 2 một lần trước.

@@ -1,7 +1,9 @@
 # Backend (FastAPI)
 
-Backend của Sprint 1, viết bằng Python + FastAPI, dùng database PostgreSQL trên Supabase.
-Các API làm theo **mục 8 "API spec chi tiết"** trong doc Sprint 1.
+Backend viết bằng Python + FastAPI, dùng database PostgreSQL trên Supabase.
+Các API làm theo **mục 8 "API spec chi tiết"** trong doc sprint: Sprint 1 (8.1–8.8) và Sprint 2 (8.9–8.18).
+
+**Danh sách đủ 23 API kèm mọi mã lỗi và câu thông báo: [docs/api-sprint2.md](../docs/api-sprint2.md).**
 
 ## Cài đặt (làm một lần)
 
@@ -35,8 +37,19 @@ CORS cho phép frontend chạy bằng Live Server ở `http://localhost:5500` v�
 .venv/bin/python -m scripts.seed_demo
 ```
 
-Tạo 4 tài khoản (mật khẩu chung `matkhau123`, mỗi tài khoản một salt riêng) và 5 bài đăng. Chạy lại không bị trùng.
-Danh mục phải có sẵn từ `database/seed.sql`.
+Tạo 4 tài khoản (mật khẩu chung `matkhau123`, mỗi tài khoản một salt riêng), 5 bài đăng và luồng trao nhận mẫu
+để thấy đủ trạng thái Sprint 2:
+
+| Bài | Chủ bài | Tình huống |
+|---|---|---|
+| Áo khoác mùa đông | `a@gmail.com` | `c` xin nhận, đang chờ duyệt |
+| Chuột máy tính Logitech | `c@gmail.com` | `b` xin nhận, bị từ chối |
+| Nồi cơm điện mini | `a@gmail.com` | `b` được chấp nhận, đang bàn giao (bài `reserved`) |
+| Bàn học gấp gọn | `b@gmail.com` | `c` đã nhận xong (bài `given`, có trong lịch sử) |
+| Giáo trình Giải tích | `b@gmail.com` | chưa có ai xin |
+
+Chạy lại không bị trùng: tài khoản đã có thì bỏ qua, luồng trao nhận chỉ tạo cho bài mẫu chưa có yêu cầu nào.
+DB phải đã có bảng Sprint 2 và danh mục (xem [database/README.md](../database/README.md)).
 
 ## Chạy test
 
@@ -44,8 +57,16 @@ Danh mục phải có sẵn từ `database/seed.sql`.
 .venv/bin/python -m pytest -q
 ```
 
-Test gọi vào database thật trong `.env`. Mỗi lần chạy, test tự tạo user có email dạng `pytest-xxxx@example.com`
-cùng bài đăng của các user đó, rồi xóa sạch khi chạy xong.
+Test dùng database trong `.env` nhưng **không đụng dữ liệu thật**: mỗi lần chạy, test tạo một schema Postgres riêng
+(`pytest_<thời gian>_<mã>`), dựng bảng từ chính `database/schema.sql`, chạy xong thì xóa cả schema.
+Nhờ vậy test kiểm tra luôn file SQL của repo. Schema còn sót do lần chạy bị dừng giữa chừng sẽ được dọn ở lần chạy sau.
+
+| File | Kiểm tra |
+|---|---|
+| `tests/test_api.py` | API Sprint 1 (đã cập nhật luật Sprint 2), CORS, format lỗi |
+| `tests/test_sprint2.py` | 14 API mới, luật chuyển trạng thái, 2 tình huống bấm cùng lúc |
+| `tests/test_seed.py` | `scripts/seed_demo.py` chạy 2 lần vẫn đúng |
+| `tests/test_docs.py` | mọi câu thông báo trong `docs/api-sprint2.md` đều có thật |
 
 ## Cấu trúc
 
@@ -61,24 +82,43 @@ backend/
 │   │   ├── db.py          # pool kết nối Postgres
 │   │   ├── errors.py      # đưa mọi lỗi về format { message, errors } (spec 8.3)
 │   │   ├── security.py    # băm mật khẩu bcrypt, tạo/đọc JWT
-│   │   └── schemas.py     # CamelModel: Python snake_case <-> JSON camelCase
-│   ├── auth/              # POST /api/auth/register, /api/auth/login, dependency get_current_user
-│   ├── users/             # GET /api/users/me
+│   │   └── schemas.py     # CamelModel (snake_case <-> camelCase), phân trang dùng chung
+│   ├── auth/              # đăng ký, đăng nhập, dependency get_current_user
+│   ├── users/             # /api/users/me: xem, sửa hồ sơ, bài của tôi
 │   ├── categories/        # GET /api/categories
-│   └── posts/             # GET/POST /api/posts, GET/PATCH/DELETE /api/posts/{id}
-├── scripts/seed_demo.py   # tạo tài khoản + bài đăng mẫu
+│   ├── posts/             # /api/posts: danh sách, chi tiết, tạo, sửa, xóa
+│   ├── receive_requests/  # gửi, hủy, xem, chấp nhận, từ chối yêu cầu nhận đồ
+│   └── handovers/         # xem, liên hệ, cập nhật, hoàn thành, hủy bàn giao, lịch sử
+├── scripts/seed_demo.py   # tạo tài khoản, bài đăng và luồng trao nhận mẫu
 └── tests/                 # test toàn bộ API theo spec
 ```
+
+## Hai người bấm cùng lúc thì sao?
+
+Các thao tác đổi trạng thái (chấp nhận, hoàn thành, hủy bàn giao, xóa bài) chạy trong **transaction** và
+**khóa dòng của bài** (`SELECT ... FOR UPDATE`) trước khi kiểm tra. Thao tác thứ hai trên cùng bài phải chờ
+thao tác đầu xong, rồi mới kiểm tra lại trạng thái, nên nhận 409 thay vì làm sai luật.
+Thứ tự khóa luôn là **bài → yêu cầu/bàn giao** để không bị deadlock.
+Database còn có ràng buộc chặn thêm một lớp (mỗi bài tối đa 1 yêu cầu `accepted` và 1 bàn giao đang chạy,
+mỗi người 1 yêu cầu còn hiệu lực cho mỗi bài). Test có chạy song song thật 2 tình huống này.
 
 ## Những điểm spec chưa nói rõ, backend đang xử lý thế nào
 
 | Chỗ chưa rõ | Backend đang làm | Sửa ở đâu nếu nhóm chốt khác |
 |---|---|---|
-| Ai được xóa bài (đã chốt) | **Chỉ chủ bài**, xóa được ở mọi trạng thái kể cả `given`, xóa hẳn khỏi DB. Admin + xóa mềm để sang sprint sau | `posts/service.py`, hàm `delete_post` |
-| Sửa bài | Chỉ chủ bài, admin cũng không sửa được (spec ghi "sửa bài của mình") | `posts/service.py`, hàm `update_post` |
+| Ai được sửa/xóa bài | Chỉ chủ bài, admin cũng không (chức năng admin để Sprint 3) | `posts/service.py` |
+| Luật xóa bài (Sprint 2, doc 8.17) | `given`/`reserved`/còn yêu cầu `pending` thì 409. Chưa từng có yêu cầu thì xóa hẳn, từng có thì ẩn (`deleted_at`) | `posts/service.py`, `delete_post` |
+| PATCH bài gửi `status` | 409, dù giá trị là gì (kể cả `null`). Trạng thái bài chỉ đổi qua xét duyệt và bàn giao | `posts/service.py`, `update_post` |
 | PATCH gửi `imageUrl` rỗng hoặc `null` | Xóa ảnh khỏi bài | `posts/schemas.py` |
-| `limit` lớn hơn 50 | Tự hạ xuống 50, không báo lỗi | `posts/service.py`, `MAX_LIMIT` |
+| `page`, `limit` sai (Sprint 2) | 400, không tự điều chỉnh. `limit` tối đa 50 | `core/schemas.py`, `ListQuery` |
 | `/api/posts/abc` (id không phải số) | 404, giống bài không tồn tại | `core/errors.py` |
+| PATCH hồ sơ gửi `id`, `role`, `password` | Bỏ qua, không báo lỗi (giống đăng ký bỏ qua `role`) | `users/schemas.py` |
+| Đổi email trong hồ sơ | Token cũ vẫn dùng được (token lưu id, không lưu email) | |
+| Bị từ chối rồi xin lại cùng bài | 409, không gửi lại được. Yêu cầu đã **hủy** thì gửi lại được | `receive_requests/service.py` |
+| Chủ bài hủy yêu cầu của người khác | 403: chủ bài dùng "Từ chối", chỉ người gửi mới "Hủy" | `receive_requests/service.py` |
+| `meetingTime` không có múi giờ | 400, vì không biết là giờ nào. FE gửi dạng `...Z` | `handovers/schemas.py` |
+| `meetingTime` trong quá khứ | 400 nếu đổi sang giờ mới trong quá khứ; gửi lại đúng giờ cũ thì vẫn nhận | `handovers/service.py` |
+| Yêu cầu của bài đã ẩn | Vẫn hiện trong "Yêu cầu đã gửi" của người xin (giữ lịch sử) | `receive_requests/repository.py` |
 | Tham số lọc để trống (`?q=`) | Coi như không lọc | `posts/schemas.py` |
 | Đăng nhập với email sai định dạng | 401 "Email hoặc mật khẩu không đúng" (spec chỉ báo 400 khi thiếu trường) | `auth/schemas.py` |
 | Mật khẩu dài hơn 72 byte | 400, vì bcrypt chỉ dùng 72 byte đầu | `auth/schemas.py` |

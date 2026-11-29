@@ -44,11 +44,24 @@ FIELD_LABELS = {
     "imageUrl": "link ảnh",
     "status": "trạng thái",
     "page": "số trang",
-    "limit": "số bài mỗi trang",
+    "limit": "số mục mỗi trang",
     "q": "từ khóa",
+    "message": "lời nhắn",
+    "receiveMethod": "hình thức nhận",
+    "reason": "lý do",
+    "meetingTime": "thời gian",
+    "meetingLocation": "địa điểm",
+    "role": "vai trò",
 }
 # Các trường FE hiển thị dạng ô chọn: "Vui lòng chọn ..." thay vì "Vui lòng nhập ..."
-SELECT_FIELDS = {"categoryId", "itemCondition", "status"}
+SELECT_FIELDS = {"categoryId", "itemCondition", "status", "receiveMethod", "role"}
+
+# Trường có thông báo riêng cho mọi lỗi sai giá trị (trừ khi thiếu trường).
+FIELD_MESSAGES = {
+    "page": "Số trang phải là số nguyên từ 1 trở lên",
+    "limit": "Số mục mỗi trang phải là số nguyên từ 1 đến 50",
+    "meetingTime": "Thời gian phải theo dạng ISO 8601 có múi giờ, ví dụ 2026-11-25T08:00:00Z",
+}
 
 
 class ApiError(Exception):
@@ -88,6 +101,8 @@ def _translate(field: str, err: dict) -> str:
 
     if kind == "missing" or (kind == "string_too_short" and is_blank):
         return f"Vui lòng {verb} {label}"
+    if field in FIELD_MESSAGES:
+        return FIELD_MESSAGES[field]
     if kind == "string_too_short":
         return f"{label_cap} phải có ít nhất {ctx.get('min_length')} ký tự"
     if kind == "string_too_long":
