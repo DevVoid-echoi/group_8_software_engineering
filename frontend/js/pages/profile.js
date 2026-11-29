@@ -1,7 +1,9 @@
-// Trang "Tài khoản của tôi": hiển thị thông tin từ GET /api/users/me.
-// Cập nhật thông tin tài khoản để sprint sau (spec 8.8).
+// Trang "Tài khoản của tôi": thông tin từ GET /api/users/me và bài đã đăng từ GET /api/users/me/posts.
+// Sửa hồ sơ qua PATCH /api/users/me (spec 8.10).
 import { getMe } from '../api/auth.api.js';
 import { renderHeader } from '../components/header.js';
+import { myPostsList } from '../components/my-posts-list.js';
+import { profileEditor } from '../components/profile-editor.js';
 import { requireAuth, redirectToLoginExpired, logout } from '../utils/auth-guard.js';
 import { saveUser } from '../utils/storage.js';
 
@@ -12,15 +14,16 @@ if (requireAuth()) init();
 async function init() {
   renderHeader();
   document.getElementById('logout-btn').addEventListener('click', logout);
+  // Tải độc lập: lỗi ở danh sách bài không che thông tin cá nhân và ngược lại.
+  myPostsList(document.getElementById('my-posts'), { headingTag: 'h3' });
 
   const status = document.getElementById('profile-status');
   const card = document.getElementById('profile-card');
 
   try {
     const { user } = await getMe();
-    saveUser(user); // đồng bộ tên trên header nếu BE có thay đổi
-    renderHeader();
-    fill(user);
+    show(user);
+    setupEditor(user);
     status.hidden = true;
     card.hidden = false;
   } catch (err) {
@@ -31,6 +34,37 @@ async function init() {
     status.textContent = err.message || 'Không tải được thông tin tài khoản.';
     status.classList.add('alert-error');
   }
+}
+
+/** Đồng bộ phiên, header (tên có thể đổi) và thẻ thông tin. */
+function show(user) {
+  saveUser(user);
+  renderHeader();
+  fill(user);
+}
+
+function setupEditor(initialUser) {
+  let user = initialUser;
+  const byId = (id) => document.getElementById(id);
+  const form = byId('profile-form');
+  const view = [document.querySelector('.profile-info'), byId('edit-btn').parentElement];
+  const toggle = (editing) => {
+    form.hidden = !editing;
+    for (const node of view) node.hidden = editing;
+    byId('profile-saved').hidden = true;
+  };
+  const close = () => { toggle(false); byId('edit-btn').focus(); };
+  const editor = profileEditor({
+    form,
+    onClose: close,
+    onSaved: (saved) => {
+      user = saved;
+      show(user);
+      close();
+      byId('profile-saved').hidden = false;
+    },
+  });
+  byId('edit-btn').addEventListener('click', () => { toggle(true); editor.open(user); });
 }
 
 function fill(user) {
