@@ -98,11 +98,12 @@ export async function runContractChecks() {
     });
     const original = { ...payload, id: 15, category: categories[0], status: 'available', imageUrl: null };
     const patch = patchPayload({ ...values, description: 'Đã đóng gói.', status: 'reserved' }, original);
+    check('PATCH never sends status (spec 8.17)', () => assert(!('status' in patch)));
     reply(200, { post: { ...original, ...patch } });
     await updatePost(15, patch);
     check('PATCH sends only changed fields', () => {
       const call = lastCall('/posts/15', 'PATCH');
-      assert.deepEqual(JSON.parse(call.body), { description: 'Đã đóng gói.', status: 'reserved' });
+      assert.deepEqual(JSON.parse(call.body), { description: 'Đã đóng gói.' });
       assert.equal(call.headers.Authorization, `Bearer ${token}`);
     });
     const deleted = new Response(null, { status: 204 });

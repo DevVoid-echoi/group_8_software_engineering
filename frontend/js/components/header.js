@@ -39,4 +39,20 @@ export function renderHeader(container = document.getElementById('site-header'))
 
   inner.append(nav);
   container.append(inner);
+  if (isLoggedIn()) container.append(activityNav(here));
+}
+
+/** Lối vào các màn trao nhận, chỉ hiện khi đã đăng nhập. */
+function activityNav(here) {
+  const bar = el('nav', { class: 'container activity-nav', 'aria-label': 'Trao nhận đồ' });
+  const links = [
+    [ROUTES.home, 'Tìm đồ'], [ROUTES.myPosts, 'Bài đăng của tôi'],
+    [ROUTES.myRequests, 'Yêu cầu đã gửi'], [ROUTES.history, 'Lịch sử trao nhận'],
+  ];
+  for (const [href, label] of links) {
+    const link = el('a', { href }, label);
+    if (here === href) link.setAttribute('aria-current', 'page');
+    bar.append(link);
+  }
+  return bar;
 }

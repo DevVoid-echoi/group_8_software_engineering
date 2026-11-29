@@ -5,6 +5,8 @@ import { ROUTES } from '../js/config.js';
 import { clearErrors, clearFieldError, focusFirstError, getFormValues, setFieldError, setFormAlert, setLoading, showErrors } from '../js/utils/form.js';
 import { getCategories, listPosts, getPost, createPost, updatePost, deletePost } from './posts.api.js';
 import { CONDITION_LABELS, STATUS_LABELS, createPayload, patchPayload, isHttpUrl, validatePost } from './validators.js';
+import { readFilters, hasFilters, writeFilters } from './filters.js';
+import { requestPanel } from './request-panel.js';
 
 const $ = (id) => document.getElementById(id);
 const initialPage = Number(new URLSearchParams(location.search).get('page') || 1);
@@ -12,7 +14,7 @@ const state = {
   page: Number.isInteger(initialPage) && initialPage > 0 ? initialPage : 1,
   pagination: null, categories: null, categoriesPromise: null, user: null, authError: null,
   listTicket: 0, dialogTicket: 0, currentPost: null, saving: false, deleting: false,
-  deleteTarget: null, returnFocus: null,
+  deleteTarget: null, returnFocus: null, filters: readFilters(location.search),
 };
 let toastTimer;
 let imageTimer;
@@ -153,7 +155,7 @@ async function loadList(page = state.page) {
   renderSkeleton();
   $('post-count').hidden = true;
   try {
-    const result = await listPosts({ page, limit: 12 });
+    const result = await listPosts({ ...state.filters, page, limit: 12 });
     if (ticket !== state.listTicket) return;
     const { data, pagination } = result || {};
     if (!Array.isArray(data) || !pagination || !Number.isInteger(pagination.total) || !Number.isInteger(pagination.totalPages) || !Number.isInteger(pagination.page) || !Number.isInteger(pagination.limit)) throw new Error('Danh sách trả về chưa đúng định dạng API.');
@@ -164,6 +166,10 @@ async function loadList(page = state.page) {
     $('post-count').textContent = pagination.total;
     $('post-count').hidden = false;
     if (!data.length) {
+      if (hasFilters(state.filters)) {
+        listState('Không tìm thấy bài phù hợp', 'Hãy thử từ khóa khác hoặc bỏ bớt điều kiện lọc.', 'Xóa bộ lọc', () => applyFilters({}));
+        return;
+      }
       listState('Chưa có món đồ nào được chia sẻ', 'Một món đồ nhỏ cũng có thể mang đến niềm vui lớn. Hãy là người bắt đầu câu chuyện sẻ chia.', 'Chia sẻ món đồ đầu tiên ↗', () => openEditor());
       return;
     }
@@ -190,6 +196,36 @@ async function changePage(offset) {
   await loadList(nextPage);
   $('posts').focus({ preventScroll: true });
   $('posts').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+
+function fillSearchForm() {
+  const form = $('search-form');
+  for (const name of ['q', 'categoryId', 'location', 'status']) form.elements[name].value = state.filters[name] || '';
+}
+
+/** Đổi bộ lọc: cập nhật URL, quay về trang 1 và tải lại (spec 8.11). */
+function applyFilters(filters) {
+  state.filters = filters;
+  fillSearchForm();
+  history.replaceState(null, '', writeFilters(new URL(location.href), filters));
+  loadList(1);
+}
+
+const formFilters = () => readFilters(new URLSearchParams(getFormValues($('search-form'))));
+
+async function initSearch() {
+  const form = $('search-form');
+  form.addEventListener('submit', (event) => { event.preventDefault(); applyFilters(formFilters()); });
+  form.addEventListener('change', (event) => { if (event.target.tagName === 'SELECT') applyFilters(formFilters()); });
+  $('clear-filters').addEventListener('click', () => applyFilters({}));
+  fillSearchForm();
+  try {
+    for (const category of await loadCategories()) form.elements.categoryId.add(new Option(category.name, String(category.id)));
+    form.elements.categoryId.value = state.filters.categoryId || '';
+  } catch (error) {
+    $('catalog-alert').textContent = `Chưa tải được danh mục để lọc. ${error.message}`;
+    $('catalog-alert').hidden = false;
+  }
 }
 
 function openMainDialog() {
@@ -239,7 +275,7 @@ postDialog.addEventListener('click', (event) => {
 });
 $('close-dialog').addEventListener('click', closeMainDialog);
 
-function renderDetail(post) {
+function renderDetail(post, message) {
   state.currentPost = post;
   const layout = element('div', 'detail-layout');
   const photo = element('div', 'detail-photo');
@@ -280,6 +316,23 @@ function renderDetail(post) {
     remove.addEventListener('click', () => askDelete(post));
     actions.append(edit, remove);
     copy.append(actions);
+    const flow = element('div', 'detail-actions');
+    const requests = element('a', 'btn btn-ghost', 'Yêu cầu nhận đồ');
+    requests.href = `${ROUTES.postRequests}?postId=${post.id}`;
+    flow.append(requests);
+    if (post.status !== 'available') {
+      const handover = element('a', 'btn btn-ghost', 'Xem bàn giao');
+      handover.href = `${ROUTES.handover}?postId=${post.id}`;
+      flow.append(handover);
+    }
+    copy.append(flow);
+  } else {
+    if (message) {
+      const alert = element('p', 'form-alert alert-error', message);
+      alert.setAttribute('role', 'alert');
+      copy.append(alert);
+    }
+    copy.append(requestPanel(post, state.user, { onStale: (reason) => { openDetail(post.id, reason); loadList(); } }));
   }
   copy.append(element('p', 'detail-footnote', 'Một món đồ được trao tặng, thêm một câu chuyện được tiếp nối.'));
   layout.append(photo, copy);
@@ -288,7 +341,7 @@ function renderDetail(post) {
   title.focus({ preventScroll: true });
 }
 
-async function openDetail(id) {
+async function openDetail(id, message) {
   const ticket = ++state.dialogTicket;
   state.currentPost = null;
   dialogMessage('Đang mở câu chuyện của món đồ…', 'Vui lòng chờ trong giây lát.');
@@ -296,10 +349,10 @@ async function openDetail(id) {
     const [{ post }] = await Promise.all([getPost(id), state.authPromise]);
     if (ticket !== state.dialogTicket) return;
     if (!post?.id || !post.owner || !post.category) throw new Error('Chi tiết trả về chưa đúng định dạng API.');
-    renderDetail(post);
+    renderDetail(post, message);
   } catch (error) {
     if (ticket !== state.dialogTicket) return;
-    dialogMessage(error.status === 404 ? 'Bài đăng không còn ở đây' : 'Chưa tải được bài đăng', error.message, error.status === 404 ? null : () => openDetail(id));
+    dialogMessage(error.status === 404 ? 'Bài đăng không còn ở đây' : 'Chưa tải được bài đăng', error.message, error.status === 404 ? null : () => openDetail(id, message));
   }
 }
 
@@ -344,9 +397,8 @@ async function openEditor(original = null) {
     const form = $('post-form');
     for (const category of categories) form.elements.categoryId.add(new Option(category.name, String(category.id)));
     if (original) {
-      for (const name of ['title', 'description', 'itemCondition', 'location', 'imageUrl', 'status']) form.elements[name].value = original[name] ?? '';
+      for (const name of ['title', 'description', 'itemCondition', 'location', 'imageUrl']) form.elements[name].value = original[name] ?? '';
       form.elements.categoryId.value = String(original.category.id);
-      $('status-field').hidden = false;
       $('image-help').textContent = 'Dán link mới để đổi ảnh. Để trống sẽ giữ ảnh hiện tại.';
     }
     const updateCount = () => { $('description-count').textContent = `${form.elements.description.value.length} / 2000`; };
@@ -360,8 +412,7 @@ async function openEditor(original = null) {
       const name = event.target.name;
       if (!name) return;
       const values = getFormValues(form);
-      const payload = { ...createPayload(values), ...(original ? { status: values.status } : {}) };
-      const errors = validatePost(payload, categories, { allowStatus: Boolean(original) });
+      const errors = validatePost(createPayload(values), categories);
       setFieldError(form, name, errors[name]);
     });
     form.addEventListener('submit', (event) => submitPost(event, original));
@@ -382,7 +433,7 @@ async function submitPost(event, original) {
   clearErrors(form);
   const values = getFormValues(form);
   const payload = original ? patchPayload(values, original) : createPayload(values);
-  const errors = validatePost(payload, state.categories, { partial: Boolean(original), allowStatus: Boolean(original) });
+  const errors = validatePost(payload, state.categories, { partial: Boolean(original) });
   if (Object.keys(errors).length) { showErrors(form, errors); focusFirstError(form); return; }
   if (original && !Object.keys(payload).length) { setFormAlert(form, 'Bạn chưa thay đổi thông tin nào.', 'info'); return; }
   if (!getToken()) { loginForAction(true); return; }
@@ -399,8 +450,10 @@ async function submitPost(event, original) {
     if (!original) {
       const url = new URL(location.href);
       url.searchParams.delete('compose');
-      url.searchParams.delete('page');
-      history.replaceState(null, '', url);
+      // Bỏ bộ lọc để bài vừa đăng không bị ẩn.
+      state.filters = {};
+      fillSearchForm();
+      history.replaceState(null, '', writeFilters(url, state.filters));
     }
     await loadList(original ? state.page : 1);
     toast(original ? 'Đã lưu thay đổi bài đăng.' : 'Đã đăng bài. Cảm ơn bạn đã sẻ chia!');
@@ -468,6 +521,7 @@ window.addEventListener('hashchange', handleRoute);
 
 renderPageHeader();
 state.authPromise = syncUser();
+initSearch();
 loadList();
 if (new URLSearchParams(location.search).get('compose') === '1') openEditor();
 else handleRoute();

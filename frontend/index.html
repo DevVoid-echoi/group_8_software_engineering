@@ -30,6 +30,13 @@
 
     <section id="posts" class="catalog" aria-labelledby="catalog-title" tabindex="-1">
       <div class="catalog-heading"><div class="catalog-title"><h2 id="catalog-title">Đồ được chia sẻ</h2><span id="post-count" class="count-pill" hidden></span></div><span class="sort-note"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4v16m-4-4 4 4 4-4M16 4h5m-5 5h4m-4 5h3"/></svg>Mới nhất trước</span></div>
+      <form id="search-form" class="search-form" role="search" aria-label="Tìm kiếm và lọc đồ">
+        <label class="search-keyword">Tên món đồ<input type="search" name="q" maxlength="150" placeholder="Ví dụ: áo khoác"></label>
+        <label>Loại đồ<select name="categoryId"><option value="">Tất cả danh mục</option></select></label>
+        <label>Khu vực<input name="location" maxlength="255" placeholder="Ví dụ: Cầu Giấy"></label>
+        <label>Trạng thái<select name="status"><option value="">Tất cả</option><option value="available">Còn đồ</option><option value="reserved">Đã giữ</option><option value="given">Đã trao</option></select></label>
+        <div class="search-actions"><button type="submit" class="btn btn-primary">Tìm kiếm</button><button type="button" id="clear-filters" class="btn btn-ghost">Xóa lọc</button></div>
+      </form>
       <div id="catalog-alert" class="catalog-alert" role="alert" hidden></div>
       <div id="list-state" class="list-state" role="status" hidden><span class="state-symbol" aria-hidden="true">↻</span><h3 id="state-title"></h3><p id="state-description"></p><button id="state-action" class="btn btn-primary" type="button" hidden></button></div>
       <div id="post-grid" class="post-grid" aria-busy="true" aria-label="Danh sách đồ được chia sẻ"></div>
@@ -51,7 +58,6 @@
     <div class="field" data-field="description"><div class="label-row"><label for="post-description">Mô tả <span>*</span></label><span id="description-count" class="input-note">0 / 2000</span></div><textarea id="post-description" name="description" rows="4" maxlength="2000" required placeholder="Món đồ còn tốt thế nào? Có điều gì người nhận cần biết?" aria-describedby="description-error description-count"></textarea><p class="field-error" id="description-error"></p></div>
     <div class="field" data-field="location"><label for="post-location">Khu vực nhận đồ <span>*</span></label><input id="post-location" name="location" required placeholder="Ví dụ: Cầu Giấy, Hà Nội" aria-describedby="location-error"><p class="field-error" id="location-error"></p></div>
     <div class="field" data-field="imageUrl"><label for="post-image">Link ảnh <span class="optional">(không bắt buộc)</span></label><input id="post-image" name="imageUrl" type="url" placeholder="https://example.com/anh-mon-do.jpg" aria-describedby="imageUrl-error image-help"><p class="input-note" id="image-help">Dán đường dẫn ảnh để mọi người dễ hình dung món đồ.</p><p class="field-error" id="imageUrl-error"></p><div id="image-preview" class="image-preview" hidden><img alt="Ảnh xem trước của món đồ"><span>Ảnh món đồ</span></div></div>
-    <div class="field" data-field="status" id="status-field" hidden><label for="post-status">Trạng thái bài đăng <span>*</span></label><select id="post-status" name="status" aria-describedby="status-error"><option value="available">Còn đồ</option><option value="reserved">Đã hẹn nhận</option><option value="given">Đã trao</option></select><p class="field-error" id="status-error"></p></div>
     <div class="form-actions"><span><span class="required-mark">*</span> Thông tin bắt buộc</span><div><button type="button" id="cancel-editor" class="btn btn-ghost">Hủy</button><button type="submit" class="btn btn-primary" id="save-post">Đăng bài chia sẻ ↗</button></div></div>
   </form></div></div></template>
   <noscript><p class="posts-shell">Vui lòng bật JavaScript để xem và quản lý bài đăng.</p></noscript>

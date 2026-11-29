@@ -16,4 +16,9 @@ export const ROUTES = {
   login: page('pages/login.html'),
   register: page('pages/register.html'),
   profile: page('pages/profile.html'),
+  myPosts: page('pages/my-posts.html'),
+  myRequests: page('pages/my-requests.html'),
+  postRequests: page('pages/post-requests.html'),
+  handover: page('pages/handover.html'),
+  history: page('pages/history.html'),
 };
