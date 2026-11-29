@@ -1,0 +1,4 @@
+# Giữ đúng kiểu xuống dòng dù clone trên Windows hay macOS/Linux:
+# script bash cần LF, file .bat của Windows cần CRLF.
+*.sh  text eol=lf
+*.bat text eol=crlf
