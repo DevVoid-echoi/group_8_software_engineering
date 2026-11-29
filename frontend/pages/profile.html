@@ -26,6 +26,8 @@
         </div>
       </div>
 
+      <p id="profile-saved" class="form-alert alert-success" role="status" hidden>Đã cập nhật hồ sơ.</p>
+
       <dl class="profile-info">
         <div><dt>Email</dt><dd data-user="email"></dd></div>
         <div><dt>Số điện thoại</dt><dd data-user="phone"></dd></div>
@@ -34,10 +36,37 @@
       </dl>
 
       <div class="profile-actions">
-        <button type="button" class="btn btn-ghost" disabled
-                title="Sẽ có ở sprint sau">Sửa thông tin (sprint sau)</button>
+        <button type="button" id="edit-btn" class="btn btn-primary">Sửa hồ sơ</button>
         <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
       </div>
+
+      <form id="profile-form" novalidate hidden aria-label="Sửa hồ sơ">
+        <div class="form-alert" hidden></div>
+        <div class="field" data-field="fullName">
+          <label for="edit-fullName">Họ và tên <span class="req">*</span></label>
+          <input id="edit-fullName" name="fullName" autocomplete="name" maxlength="100" required aria-describedby="fullName-error">
+          <p class="field-error" id="fullName-error" aria-live="polite"></p>
+        </div>
+        <div class="field" data-field="email">
+          <label for="edit-email">Email <span class="req">*</span></label>
+          <input id="edit-email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+          <p class="field-error" id="email-error" aria-live="polite"></p>
+        </div>
+        <div class="field" data-field="phone">
+          <label for="edit-phone">Số điện thoại <span class="optional">(không bắt buộc)</span></label>
+          <input id="edit-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" aria-describedby="phone-error">
+          <p class="field-error" id="phone-error" aria-live="polite"></p>
+        </div>
+        <div class="field" data-field="address">
+          <label for="edit-address">Khu vực / địa chỉ <span class="optional">(không bắt buộc)</span></label>
+          <input id="edit-address" name="address" autocomplete="street-address" aria-describedby="address-error">
+          <p class="field-error" id="address-error" aria-live="polite"></p>
+        </div>
+        <div class="profile-actions">
+          <button type="button" class="btn btn-ghost" data-action="cancel">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+        </div>
+      </form>
     </section>
 
     <section class="profile-posts" aria-labelledby="my-posts-title">

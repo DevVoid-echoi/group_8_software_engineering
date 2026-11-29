@@ -72,6 +72,8 @@
 
 /* Profile */
 .profile-page { padding: 2rem 0; max-width: 640px; }
+/* .profile-info và .profile-actions đặt display riêng nên cần giữ hiệu lực của [hidden]. */
+.profile-page [hidden] { display: none !important; }
 .profile-page h1 { margin-bottom: 1.25rem; }
 .profile-card {
   background: var(--color-surface);
