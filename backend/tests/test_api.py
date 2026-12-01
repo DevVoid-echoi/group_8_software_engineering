@@ -1,4 +1,5 @@
-"""Kiểm tra backend theo API spec mục 8 trong doc Sprint 1."""
+"""Kiểm tra các API của Sprint 1 (doc 8.1–8.8), đã cập nhật theo luật Sprint 2 (doc 8.9, 8.17).
+Các API mới của Sprint 2 nằm ở test_sprint2.py."""
 import re
 
 import jwt
@@ -226,9 +227,14 @@ def test_list_posts_format_filters_and_order(client, make_user, post_payload):
 
 
 def test_list_posts_pagination_rules(client):
-    res = client.get("/api/posts", params={"limit": 999, "q": ""})  # q rỗng = không lọc
+    res = client.get("/api/posts", params={"limit": 50, "q": ""})  # q rỗng = không lọc
     assert res.status_code == 200
-    assert res.json()["pagination"]["limit"] == 50  # tối đa 50
+    assert res.json()["pagination"]["limit"] == 50
+
+    # Doc 8.9: limit > 50 trả 400, không tự hạ xuống như Sprint 1
+    too_big = client.get("/api/posts", params={"limit": 51})
+    assert too_big.status_code == 400
+    assert too_big.json()["errors"] == {"limit": "Số mục mỗi trang phải là số nguyên từ 1 đến 50"}
 
     empty = client.get("/api/posts", params={"q": "khong-co-bai-nao-nhu-the-nay-xyz"}).json()
     assert empty == {"data": [], "pagination": {"page": 1, "limit": 12, "total": 0, "totalPages": 0}}
@@ -256,16 +262,29 @@ def test_update_post_owner_only(client, make_user, post_payload):
     post = client.post("/api/posts", json=post_payload, headers=owner_headers).json()["post"]
     url = f"/api/posts/{post['id']}"
 
-    assert client.patch(url, json={"status": "reserved"}).status_code == 401
-    forbidden = client.patch(url, json={"status": "reserved"}, headers=other_headers)
+    assert client.patch(url, json={"description": "Đã giặt sạch"}).status_code == 401
+    forbidden = client.patch(url, json={"description": "Đã giặt sạch"}, headers=other_headers)
     assert forbidden.status_code == 403
 
-    res = client.patch(url, json={"description": "Đã giặt sạch", "status": "reserved"}, headers=owner_headers)
+    res = client.patch(url, json={"description": "Đã giặt sạch"}, headers=owner_headers)
     assert res.status_code == 200
     updated = res.json()["post"]
-    assert updated["description"] == "Đã giặt sạch" and updated["status"] == "reserved"
+    assert updated["description"] == "Đã giặt sạch"
     assert updated["title"] == post["title"]  # trường không gửi thì giữ nguyên
     assert updated["updatedAt"] >= post["updatedAt"]
+
+
+def test_update_post_status_is_locked_409(client, make_user, post_payload):
+    # Doc 8.17: trạng thái bài chỉ đổi qua xét duyệt và bàn giao; gửi status (giá trị gì cũng vậy) là 409
+    _, headers = make_user()
+    post = client.post("/api/posts", json=post_payload, headers=headers).json()["post"]
+    url = f"/api/posts/{post['id']}"
+    for value in ("reserved", "available", "abc", None):
+        res = client.patch(url, json={"description": "Không được đổi", "status": value}, headers=headers)
+        assert res.status_code == 409
+        assert res.json() == {"message": "Trạng thái bài chỉ thay đổi qua xét duyệt và bàn giao"}
+    after = client.get(url).json()["post"]
+    assert after["status"] == "available" and after["description"] == post["description"]  # không đổi gì
 
 
 def test_update_post_validation(client, make_user, post_payload):
@@ -273,9 +292,9 @@ def test_update_post_validation(client, make_user, post_payload):
     post = client.post("/api/posts", json=post_payload, headers=headers).json()["post"]
     url = f"/api/posts/{post['id']}"
 
-    res = client.patch(url, json={"title": None, "status": "sold", "categoryId": 999999}, headers=headers)
+    res = client.patch(url, json={"title": None, "itemCondition": "broken", "categoryId": 999999}, headers=headers)
     assert res.status_code == 400
-    assert set(res.json()["errors"]) == {"title", "status"}  # lỗi kiểu dữ liệu báo trước
+    assert set(res.json()["errors"]) == {"title", "itemCondition"}  # lỗi kiểu dữ liệu báo trước
 
     res = client.patch(url, json={"categoryId": 999999}, headers=headers)
     assert res.json()["errors"] == {"categoryId": "Danh mục không tồn tại"}
@@ -286,7 +305,8 @@ def test_update_post_validation(client, make_user, post_payload):
     assert client.patch("/api/posts/999999999", json={}, headers=headers).status_code == 404
 
 
-def test_delete_post_rules(client, make_user, post_payload):
+def test_delete_post_without_requests_is_hard_delete(client, make_user, post_payload, db):
+    # Luật xóa đầy đủ của Sprint 2 nằm ở test_sprint2.py; đây là trường hợp đơn giản nhất.
     _, owner_headers = make_user()
     _, other_headers = make_user()
     post = client.post("/api/posts", json=post_payload, headers=owner_headers).json()["post"]
@@ -295,18 +315,18 @@ def test_delete_post_rules(client, make_user, post_payload):
     assert client.delete(url).status_code == 401
     assert client.delete(url, headers=other_headers).status_code == 403
 
-    client.patch(url, json={"status": "given"}, headers=owner_headers)
-    res = client.delete(url, headers=owner_headers)  # bài đã trao vẫn xóa được
+    res = client.delete(url, headers=owner_headers)
     assert res.status_code == 204 and res.content == b""
+    assert db.execute("SELECT 1 FROM posts WHERE id = %s", (post["id"],)).fetchone() is None  # xóa hẳn
     assert client.get(url).status_code == 404
     assert client.delete(url, headers=owner_headers).status_code == 404
 
 
 def test_admin_cannot_change_others_post(client, make_user, post_payload):
-    # Sprint 1: admin cũng không sửa/xóa được bài người khác
+    # Sprint 1 và 2: admin cũng không sửa/xóa được bài người khác (chức năng admin để Sprint 3)
     _, owner_headers = make_user()
     _, admin_headers = make_user(role="admin")
     post = client.post("/api/posts", json=post_payload, headers=owner_headers).json()["post"]
     url = f"/api/posts/{post['id']}"
     assert client.delete(url, headers=admin_headers).status_code == 403
-    assert client.patch(url, json={"status": "reserved"}, headers=admin_headers).status_code == 403
+    assert client.patch(url, json={"description": "Admin sửa"}, headers=admin_headers).status_code == 403

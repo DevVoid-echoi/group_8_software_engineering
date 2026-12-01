@@ -17,7 +17,9 @@ from app.categories.router import router as categories_router
 from app.core.config import get_settings
 from app.core.db import close_pool, get_conn, open_pool
 from app.core.errors import catch_unexpected_errors, register_exception_handlers
+from app.handovers.router import router as handovers_router
 from app.posts.router import router as posts_router
+from app.receive_requests.router import router as requests_router
 from app.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:     [%(name)s] %(message)s")
@@ -30,7 +32,7 @@ async def lifespan(app: FastAPI):
     close_pool()
 
 
-app = FastAPI(title="Group 8 API", version="0.1.0", lifespan=lifespan, redoc_url=None)
+app = FastAPI(title="Group 8 API", version="0.2.0", lifespan=lifespan, redoc_url=None)
 
 # Thứ tự quan trọng: middleware thêm sau nằm ngoài. CORS phải bọc ngoài middleware bắt lỗi
 # để cả phản hồi lỗi 500 cũng có header CORS.
@@ -48,6 +50,8 @@ app.include_router(auth_router)
 app.include_router(users_router)
 app.include_router(categories_router)
 app.include_router(posts_router)
+app.include_router(requests_router)
+app.include_router(handovers_router)
 
 
 @app.get("/api/health", tags=["health"])

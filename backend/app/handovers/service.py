@@ -1,0 +1,133 @@
+"""Nghiệp vụ bàn giao (doc 8.15).
+
+Thứ tự kiểm tra: 404 -> 403 -> 409. Hoàn thành và hủy bàn giao đổi trạng thái của cả bài,
+yêu cầu và bàn giao trong cùng transaction, khóa bài trước rồi mới khóa bàn giao.
+"""
+from datetime import datetime, timezone
+
+from psycopg import Connection
+
+from app.core.errors import ApiError, field_error
+from app.core.schemas import paged
+from app.handovers import repository
+from app.handovers.schemas import HandoverUpdateRequest, HistoryQuery
+from app.posts import repository as posts_repo
+from app.posts.service import POST_NOT_FOUND
+from app.receive_requests import repository as requests_repo
+from app.users import repository as users_repo
+
+HANDOVER_NOT_FOUND = "Không tìm thấy lượt bàn giao"
+NO_HANDOVER = "Bài đăng này chưa có lượt bàn giao"
+NOT_PARTY = "Chỉ chủ bài và người nhận được chọn mới xem được lượt bàn giao này"
+NOT_PARTY_CANCEL = "Chỉ chủ bài và người nhận được chọn mới hủy được lượt bàn giao này"
+NOT_GIVER_UPDATE = "Chỉ chủ bài được cập nhật thông tin bàn giao"
+NOT_GIVER_COMPLETE = "Chỉ chủ bài được xác nhận đã bàn giao"
+NOT_PENDING = "Lượt bàn giao không còn ở trạng thái chờ bàn giao"
+PAST_TIME = "Thời gian không được ở trong quá khứ"
+GIVEN_REASON = "Món đồ đã được trao"
+
+
+def _is_party(handover: dict, user: dict) -> bool:
+    return user["id"] in (handover["giver_id"], handover["receiver_id"])
+
+
+def _get(conn: Connection, handover_id: int) -> dict:
+    handover = repository.get(conn, handover_id)
+    if handover is None:
+        raise ApiError(404, HANDOVER_NOT_FOUND)
+    return handover
+
+
+def get_post_handover(conn: Connection, user: dict, post_id: int) -> dict:
+    if posts_repo.get_brief(conn, post_id) is None:
+        raise ApiError(404, POST_NOT_FOUND)
+    handover = repository.get_current_for_post(conn, post_id)
+    if handover is None:
+        raise ApiError(404, NO_HANDOVER)
+    if not _is_party(handover, user):
+        raise ApiError(403, NOT_PARTY)
+    return handover
+
+
+def get_contact(conn: Connection, user: dict, handover_id: int) -> dict:
+    """Liên hệ của bên kia, chỉ khi bàn giao còn pending."""
+    handover = _get(conn, handover_id)
+    if not _is_party(handover, user):
+        raise ApiError(403, NOT_PARTY)
+    if handover["status"] != "pending":
+        raise ApiError(409, NOT_PENDING)
+    partner_id = handover["receiver_id"] if user["id"] == handover["giver_id"] else handover["giver_id"]
+    partner = users_repo.get_by_id(conn, partner_id)
+    return {k: partner[k] for k in ("id", "full_name", "email", "phone", "address")}
+
+
+def update_handover(conn: Connection, user: dict, handover_id: int, data: HandoverUpdateRequest) -> dict:
+    with conn.transaction():
+        handover = repository.lock(conn, handover_id)
+        if handover is None:
+            raise ApiError(404, HANDOVER_NOT_FOUND)
+        if user["id"] != handover["giver_id"]:
+            raise ApiError(403, NOT_GIVER_UPDATE)
+        if handover["status"] != "pending":
+            raise ApiError(409, NOT_PENDING)
+        changes = data.model_dump(exclude_unset=True)
+        new_time = changes.get("meeting_time")
+        # Doc: "nếu thay đổi thì không nằm trong quá khứ" -> gửi lại đúng giờ cũ thì vẫn nhận.
+        if new_time is not None and new_time != handover["meeting_time"] and new_time < datetime.now(timezone.utc):
+            raise field_error("meetingTime", PAST_TIME)
+        repository.update(conn, handover_id, changes)
+    return repository.get(conn, handover_id)
+
+
+def _lock_for_finish(conn: Connection, handover_id: int) -> tuple[dict, dict, dict]:
+    """Khóa bài -> bàn giao, đọc yêu cầu được chọn. Trả (bàn giao, bài, yêu cầu)."""
+    current = _get(conn, handover_id)
+    post = posts_repo.lock(conn, current["post_id"], include_deleted=True)
+    handover = repository.lock(conn, handover_id)  # đọc lại sau khi đã khóa bài
+    request = requests_repo.get_brief(conn, handover["request_id"])
+    return handover, post, request
+
+
+def _can_finish(handover: dict, post: dict, request: dict) -> bool:
+    return handover["status"] == "pending" and post["status"] == "reserved" and request["status"] == "accepted"
+
+
+def complete_handover(conn: Connection, user: dict, handover_id: int) -> dict:
+    """Doc 8.15: bàn giao -> completed, bài -> given, các yêu cầu còn chờ -> rejected."""
+    with conn.transaction():
+        handover, post, request = _lock_for_finish(conn, handover_id)
+        if user["id"] != handover["giver_id"]:
+            raise ApiError(403, NOT_GIVER_COMPLETE)
+        if not _can_finish(handover, post, request):
+            raise ApiError(409, NOT_PENDING)
+        repository.set_status(conn, handover_id, "completed")
+        posts_repo.set_status(conn, post["id"], "given")
+        requests_repo.reject_all_pending(conn, post["id"], GIVEN_REASON)
+    return {"handover": repository.get(conn, handover_id), "post": posts_repo.get_detail(conn, post["id"])}
+
+
+def cancel_handover(conn: Connection, user: dict, handover_id: int) -> dict:
+    """Doc 8.15 (US9.4): bàn giao -> cancelled, yêu cầu được chọn -> cancelled, bài -> available.
+    Các yêu cầu khác vẫn chờ để chủ bài xét tiếp."""
+    with conn.transaction():
+        handover, post, request = _lock_for_finish(conn, handover_id)
+        if not _is_party(handover, user):
+            raise ApiError(403, NOT_PARTY_CANCEL)
+        if not _can_finish(handover, post, request):
+            raise ApiError(409, NOT_PENDING)
+        cancelled_by = "owner" if user["id"] == handover["giver_id"] else "requester"
+        repository.set_status(conn, handover_id, "cancelled")
+        requests_repo.cancel_accepted(conn, request["id"], cancelled_by)
+        posts_repo.set_status(conn, post["id"], "available")
+    return {
+        "handover": repository.get(conn, handover_id),
+        "request": requests_repo.get(conn, request["id"]),
+        "post": posts_repo.get_detail(conn, post["id"]),
+    }
+
+
+def list_history(conn: Connection, user: dict, query: HistoryQuery) -> dict:
+    items, total = repository.list_history(
+        conn, user["id"], role=query.role, limit=query.limit, offset=query.offset
+    )
+    return paged(items, total, query)

@@ -1,37 +1,73 @@
-"""Test chạy với database thật trong backend/.env.
+"""Test chạy với database trong backend/.env, nhưng trong một schema Postgres riêng.
 
-Mỗi lần chạy tự tạo user email dạng pytest-xxxx@example.com rồi xóa sạch khi xong
-(xóa user thì bài đăng của user đó cũng bị xóa theo nhờ ON DELETE CASCADE).
+Mỗi lần chạy test:
+1. Tạo schema tạm tên pytest_<thời gian>_<mã>, dựng bảng từ database/schema.sql + danh mục từ seed.sql.
+2. Trỏ backend vào schema đó (search_path), nên test không đọc/ghi dữ liệu thật của nhóm.
+3. Chạy xong thì xóa cả schema.
+Nhờ vậy test còn kiểm tra luôn file schema.sql của repo.
 """
+import pathlib
+import time
 import uuid
 
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.conninfo import make_conninfo
+from psycopg.rows import dict_row
 
-from app.core.db import _conninfo
-from app.main import app
+from app.core import db as db_module
 
-TEST_EMAIL_PATTERN = "pytest-%@example.com"
+DATABASE_DIR = pathlib.Path(__file__).resolve().parents[2] / "database"
 PASSWORD = "matkhau-test-123"
+STALE_AFTER_SECONDS = 3600  # schema test cũ hơn 1 giờ (lần chạy bị dừng giữa chừng) thì dọn luôn
+
+_real_conninfo = db_module._conninfo
+TEST_SCHEMA = f"pytest_{int(time.time())}_{uuid.uuid4().hex[:6]}"
 
 
-def _cleanup(db: psycopg.Connection) -> None:
-    db.execute("DELETE FROM users WHERE email LIKE %s", (TEST_EMAIL_PATTERN,))
+def schema_conninfo() -> str:
+    return make_conninfo(_real_conninfo(), options=f"-c search_path={TEST_SCHEMA}")
+
+
+def _drop_stale_schemas(admin: psycopg.Connection) -> None:
+    rows = admin.execute(r"SELECT schema_name FROM information_schema.schemata WHERE schema_name LIKE 'pytest\_%'").fetchall()
+    for (name,) in rows:
+        parts = name.split("_")
+        if len(parts) == 3 and parts[1].isdigit() and time.time() - int(parts[1]) > STALE_AFTER_SECONDS:
+            admin.execute(f'DROP SCHEMA "{name}" CASCADE')
 
 
 @pytest.fixture(scope="session")
 def db():
-    with psycopg.connect(_conninfo(), autocommit=True, prepare_threshold=None) as conn:
-        _cleanup(conn)  # dọn dữ liệu còn sót nếu lần chạy trước bị dừng giữa chừng
-        yield conn
-        _cleanup(conn)
+    """Kết nối tới schema test (autocommit, dict_row), dùng để chuẩn bị hoặc kiểm tra dữ liệu."""
+    with psycopg.connect(_real_conninfo(), autocommit=True, prepare_threshold=None) as admin:
+        _drop_stale_schemas(admin)
+        admin.execute(f'CREATE SCHEMA "{TEST_SCHEMA}"')
+        try:
+            with psycopg.connect(schema_conninfo(), autocommit=True, prepare_threshold=None, row_factory=dict_row) as conn:
+                # An toàn: chỉ dựng bảng khi chắc chắn đang ở schema test, không phải public.
+                assert conn.execute("SHOW search_path").fetchone()["search_path"] == TEST_SCHEMA
+                conn.execute((DATABASE_DIR / "schema.sql").read_text())
+                conn.execute((DATABASE_DIR / "seed.sql").read_text())
+                yield conn
+        finally:
+            admin.execute(f'DROP SCHEMA IF EXISTS "{TEST_SCHEMA}" CASCADE')
 
 
 @pytest.fixture(scope="session")
 def client(db):
-    with TestClient(app) as c:
-        yield c
+    db_module._conninfo = schema_conninfo  # pool của app mở kết nối vào schema test
+    try:
+        with TestClient(app_instance()) as c:
+            yield c
+    finally:
+        db_module._conninfo = _real_conninfo
+
+
+def app_instance():
+    from app.main import app
+    return app
 
 
 def new_email() -> str:
@@ -42,9 +78,9 @@ def new_email() -> str:
 def make_user(client, db):
     """Tạo user mới, đăng nhập, trả về (user, headers có token)."""
 
-    def _make(role: str = "user"):
+    def _make(role: str = "user", full_name: str = "Người Test"):
         email = new_email()
-        res = client.post("/api/auth/register", json={"fullName": "Người Test", "email": email, "password": PASSWORD})
+        res = client.post("/api/auth/register", json={"fullName": full_name, "email": email, "password": PASSWORD})
         assert res.status_code == 201, res.text
         if role != "user":
             db.execute("UPDATE users SET role = %s WHERE email = %s", (role, email))

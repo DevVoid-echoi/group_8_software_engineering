@@ -4,8 +4,7 @@ from app.auth.schemas import LoginRequest, RegisterRequest
 from app.core.errors import ApiError
 from app.core.security import create_access_token, hash_password, verify_password
 from app.users import repository as users_repo
-
-EMAIL_TAKEN = "Email đã được sử dụng"
+from app.users.service import EMAIL_TAKEN
 WRONG_CREDENTIALS = "Email hoặc mật khẩu không đúng"
 
 
