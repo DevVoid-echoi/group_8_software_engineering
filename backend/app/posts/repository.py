@@ -15,17 +15,14 @@ _DETAIL_SELECT = """
     JOIN users u ON u.id = p.owner_id
 """
 
-# Chỉ những cột này được phép sửa qua PATCH. status đổi qua set_status (luồng xét duyệt, bàn giao).
 UPDATABLE_COLUMNS = {"title", "category_id", "description", "item_condition", "location", "image_url"}
 
 
 def _escape_like(text: str) -> str:
-    """Để ký tự % và _ người dùng gõ được tìm đúng nghĩa đen trong ILIKE."""
     return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _nest(row: dict, *, with_owner: bool) -> dict:
-    """Gom các cột phẳng category_id/category_name... thành object lồng nhau như spec."""
     post = {k: v for k, v in row.items() if not k.startswith(("category_", "owner_"))}
     post["category"] = {"id": row["category_id"], "name": row["category_name"]}
     if with_owner:
@@ -39,26 +36,18 @@ def get_detail(conn: Connection, post_id: int) -> dict | None:
 
 
 def get_brief(conn: Connection, post_id: int, *, include_deleted: bool = False) -> dict | None:
-    """id, owner_id, status, deleted_at của bài, không khóa."""
+    """id, owner_id, title, status, deleted_at của bài, không khóa."""
     hidden = "" if include_deleted else " AND deleted_at IS NULL"
     return conn.execute(
-        f"SELECT id, owner_id, status, deleted_at FROM posts WHERE id = %s{hidden}", (post_id,)
+        f"SELECT id, owner_id, title, status, deleted_at FROM posts WHERE id = %s{hidden}", (post_id,)
     ).fetchone()
 
 
 def lock(conn: Connection, post_id: int, *, share: bool = False, include_deleted: bool = False) -> dict | None:
-    """Như get_brief nhưng khóa dòng tới hết transaction (phải gọi trong `with conn.transaction()`).
-
-    - FOR UPDATE: đổi trạng thái bài (chấp nhận, bàn giao, xóa). Các thao tác như vậy trên
-      cùng một bài phải chờ nhau, nên không bao giờ có 2 người cùng được chấp nhận.
-    - FOR SHARE (share=True): gửi yêu cầu nhận. Nhiều người gửi cùng lúc không chặn nhau,
-      nhưng phải chờ nếu chủ bài đang chấp nhận hoặc xóa bài.
-    Thứ tự khóa luôn là bài trước, rồi mới tới yêu cầu/bàn giao, để không bị deadlock.
-    """
     hidden = "" if include_deleted else " AND deleted_at IS NULL"
     mode = "FOR SHARE" if share else "FOR UPDATE"
     return conn.execute(
-        f"SELECT id, owner_id, status, deleted_at FROM posts WHERE id = %s{hidden} {mode}", (post_id,)
+        f"SELECT id, owner_id, title, status, deleted_at FROM posts WHERE id = %s{hidden} {mode}", (post_id,)
     ).fetchone()
 
 
@@ -114,13 +103,12 @@ def create(conn: Connection, *, owner_id: int, title: str, category_id: int, des
 
 
 def update(conn: Connection, post_id: int, changes: dict) -> None:
-    """changes: {tên_cột: giá_trị_mới}. updated_at do trigger trong DB tự cập nhật."""
     if not changes:
         return
     unknown = set(changes) - UPDATABLE_COLUMNS
     if unknown:
         raise ValueError(f"Không được sửa cột: {unknown}")
-    assignments = ", ".join(f"{column} = %s" for column in changes)  # tên cột đã kiểm tra ở trên
+    assignments = ", ".join(f"{column} = %s" for column in changes)
     conn.execute(
         f"UPDATE posts SET {assignments} WHERE id = %s AND deleted_at IS NULL",
         [*changes.values(), post_id],
@@ -128,15 +116,12 @@ def update(conn: Connection, post_id: int, changes: dict) -> None:
 
 
 def set_status(conn: Connection, post_id: int, status: str) -> None:
-    """Chỉ dùng trong luồng xét duyệt/bàn giao, sau khi đã khóa bài bằng lock()."""
     conn.execute("UPDATE posts SET status = %s WHERE id = %s", (status, post_id))
 
 
 def hide(conn: Connection, post_id: int) -> None:
-    """Xóa mềm: bài từng có yêu cầu thì chỉ ẩn để giữ lịch sử yêu cầu và bàn giao."""
     conn.execute("UPDATE posts SET deleted_at = now() WHERE id = %s", (post_id,))
 
 
 def delete(conn: Connection, post_id: int) -> None:
-    """Xóa hẳn: chỉ dùng cho bài chưa từng có yêu cầu nào."""
     conn.execute("DELETE FROM posts WHERE id = %s", (post_id,))

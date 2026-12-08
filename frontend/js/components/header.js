@@ -3,12 +3,167 @@
 import { ROUTES } from '../config.js';
 import { isLoggedIn, getCurrentUser } from '../utils/storage.js';
 import { logout } from '../utils/auth-guard.js';
+import {
+  fetchUnreadCount,
+  fetchNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+} from '../api/notifications.js';
+
+let pollTimer = null;
 
 function el(tag, attrs = {}, text) {
   const node = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
-  if (text !== undefined) node.textContent = text; // textContent: tránh XSS từ fullName
+  if (text !== undefined) node.textContent = text;
   return node;
+}
+
+function formatTimeAgo(isoString) {
+  const diff = Math.floor((Date.now() - new Date(isoString).getTime()) / 1000);
+  if (diff < 60) return 'Vừa xong';
+  if (diff < 3600) return `${Math.floor(diff / 60)} phút trước`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} giờ trước`;
+  return new Date(isoString).toLocaleDateString('vi-VN');
+}
+
+function getTargetUrl(notif) {
+  switch (notif.type) {
+    case 'request_received':
+    case 'request_cancelled':
+      return notif.postId ? `${ROUTES.postRequests}?postId=${notif.postId}` : ROUTES.myPosts;
+    case 'request_accepted':
+    case 'handover_updated':
+      return notif.postId ? `${ROUTES.handover}?postId=${notif.postId}` : ROUTES.myRequests;
+    case 'request_rejected':
+      return ROUTES.myRequests;
+    case 'handover_completed':
+    case 'handover_cancelled':
+      return ROUTES.history;
+    case 'review_received':
+      return ROUTES.profile;
+    case 'post_restored':
+      return notif.postId ? `${ROUTES.home}?postId=${notif.postId}` : ROUTES.myPosts;
+    case 'post_hidden':
+    default:
+      return null;
+  }
+}
+
+function createNotificationBell() {
+  const wrapper = el('div', { class: 'notif-wrapper', style: 'position:relative;display:inline-block;margin-right:8px;' });
+
+  const bellBtn = el('button', {
+    type: 'button',
+    class: 'btn btn-ghost notif-bell-btn',
+    'aria-label': 'Thông báo',
+    style: 'position:relative;font-size:1.1rem;padding:6px 10px;',
+  }, '🔔');
+
+  const badge = el('span', {
+    id: 'notif-unread-badge',
+    style: 'display:none;position:absolute;top:0;right:2px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 5px;line-height:1.2;',
+  }, '0');
+  bellBtn.append(badge);
+
+  const dropdown = el('div', {
+    class: 'notif-dropdown',
+    style: 'display:none;position:absolute;right:0;top:110%;width:340px;max-height:420px;overflow-y:auto;background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 10px 25px rgba(0,0,0,0.12);z-index:1000;color:#111827;',
+  });
+
+  const updateBadge = (count) => {
+    if (count > 0) {
+      badge.textContent = count > 99 ? '99+' : String(count);
+      badge.style.display = 'inline-block';
+    } else {
+      badge.style.display = 'none';
+    }
+  };
+
+  const refreshCount = async () => {
+    try {
+      const res = await fetchUnreadCount();
+      updateBadge(res.unreadCount || 0);
+    } catch (_) {
+      // Bỏ qua lỗi mạng tạm thời khi polling
+    }
+  };
+
+  const loadDropdownList = async () => {
+    dropdown.replaceChildren();
+    const headerRow = el('div', {
+      style: 'display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f3f4f6;font-weight:600;',
+    });
+    headerRow.append(el('span', {}, 'Thông báo'));
+
+    const readAllBtn = el('button', {
+      type: 'button',
+      style: 'background:none;border:none;color:#2563eb;font-size:12px;cursor:pointer;',
+    }, 'Đánh dấu tất cả đã đọc');
+
+    readAllBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await markAllNotificationsRead();
+      updateBadge(0);
+      await loadDropdownList();
+    });
+    headerRow.append(readAllBtn);
+    dropdown.append(headerRow);
+
+    try {
+      const res = await fetchNotifications({ page: 1, limit: 12 });
+      updateBadge(res.unreadCount || 0);
+
+      if (!res.data || res.data.length === 0) {
+        dropdown.append(el('div', { style: 'padding:20px;text-align:center;color:#6b7280;font-size:14px;' }, 'Chưa có thông báo nào'));
+        return;
+      }
+
+      for (const item of res.data) {
+        const row = el('div', {
+          style: `padding:10px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;background:${item.isRead ? '#ffffff' : '#eff6ff'};`,
+        });
+        row.append(
+          el('div', { style: `font-size:13.5px;line-height:1.4;font-weight:${item.isRead ? '400' : '600'};` }, item.message),
+          el('div', { style: 'font-size:11.5px;color:#6b7280;margin-top:4px;' }, formatTimeAgo(item.createdAt)),
+        );
+
+        row.addEventListener('click', async () => {
+          if (!item.isRead) {
+            await markNotificationRead(item.id).catch(() => {});
+          }
+          const url = getTargetUrl(item);
+          if (url) {
+            window.location.href = url;
+          } else {
+            await loadDropdownList();
+          }
+        });
+
+        dropdown.append(row);
+      }
+    } catch (err) {
+      dropdown.append(el('div', { style: 'padding:16px;color:#dc2626;font-size:13px;' }, err.message));
+    }
+  };
+
+  bellBtn.addEventListener('click', async (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown.style.display === 'block';
+    dropdown.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) await loadDropdownList();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!wrapper.contains(e.target)) dropdown.style.display = 'none';
+  });
+
+  refreshCount();
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(refreshCount, 30000);
+
+  wrapper.append(bellBtn, dropdown);
+  return wrapper;
 }
 
 export function renderHeader(container = document.getElementById('site-header')) {
@@ -24,11 +179,12 @@ export function renderHeader(container = document.getElementById('site-header'))
 
   if (isLoggedIn()) {
     const user = getCurrentUser();
+    const bell = createNotificationBell();
     const profileLink = el('a', { href: ROUTES.profile, class: 'nav-user' }, `Xin chào, ${user?.fullName || 'bạn'}`);
     if (here === ROUTES.profile) profileLink.setAttribute('aria-current', 'page');
     const logoutBtn = el('button', { type: 'button', class: 'btn btn-ghost' }, 'Đăng xuất');
     logoutBtn.addEventListener('click', logout);
-    nav.append(profileLink, logoutBtn);
+    nav.append(bell, profileLink, logoutBtn);
   } else {
     const loginLink = el('a', { href: ROUTES.login, class: 'btn btn-ghost' }, 'Đăng nhập');
     const registerLink = el('a', { href: ROUTES.register, class: 'btn btn-primary' }, 'Đăng ký');
@@ -42,7 +198,6 @@ export function renderHeader(container = document.getElementById('site-header'))
   if (isLoggedIn()) container.append(activityNav(here));
 }
 
-/** Lối vào các màn trao nhận, chỉ hiện khi đã đăng nhập. */
 function activityNav(here) {
   const bar = el('nav', { class: 'container activity-nav', 'aria-label': 'Trao nhận đồ' });
   const links = [

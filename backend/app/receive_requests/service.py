@@ -1,14 +1,10 @@
-"""Nghiệp vụ yêu cầu nhận đồ (doc 8.13) và xét duyệt (doc 8.14).
-
-Thứ tự kiểm tra ở mọi API: 404 (không có) -> 403 (không có quyền) -> 409 (trạng thái không cho phép).
-Thao tác đổi trạng thái chạy trong transaction và khóa bài trước, để hai người bấm cùng lúc
-không thể làm sai luật (vd. hai yêu cầu cùng được chấp nhận). DB còn có ràng buộc chặn lần nữa.
-"""
+"""Nghiệp vụ yêu cầu nhận đồ (doc 8.13) và xét duyệt (doc 8.14)."""
 from psycopg import Connection, errors as pg_errors
 
 from app.core.errors import ApiError
 from app.core.schemas import paged
 from app.handovers import repository as handovers_repo
+from app.notifications.service import notify
 from app.posts import repository as posts_repo
 from app.posts.service import POST_NOT_FOUND
 from app.receive_requests import repository
@@ -31,7 +27,6 @@ REVIEW_NOT_PENDING = "Yêu cầu này không còn ở trạng thái chờ duyệ
 def create_request(conn: Connection, user: dict, post_id: int, data: CreateRequestBody) -> dict:
     try:
         with conn.transaction():
-            # FOR SHARE: nếu chủ bài đang chấp nhận/xóa bài thì chờ xong rồi mới kiểm tra.
             post = posts_repo.lock(conn, post_id, share=True)
             if post is None:
                 raise ApiError(404, POST_NOT_FOUND)
@@ -50,7 +45,16 @@ def create_request(conn: Connection, user: dict, post_id: int, data: CreateReque
                 conn, post_id=post_id, requester_id=user["id"],
                 message=data.message, receive_method=data.receive_method,
             )
-    except pg_errors.UniqueViolation:  # bấm gửi 2 lần thật nhanh: DB chặn bản thứ hai
+            notify(
+                conn,
+                user_id=post["owner_id"],
+                notif_type="request_received",
+                message=f'{user["full_name"]} muốn nhận "{post["title"]}"',
+                actor_id=user["id"],
+                post_id=post_id,
+                request_id=request_id,
+            )
+    except pg_errors.UniqueViolation:
         raise ApiError(409, ALREADY_REQUESTED)
     return repository.get(conn, request_id)
 
@@ -68,8 +72,20 @@ def cancel_request(conn: Connection, user: dict, request_id: int) -> dict:
         raise ApiError(404, REQUEST_NOT_FOUND)
     if current["requester_id"] != user["id"]:
         raise ApiError(403, NOT_REQUESTER)
-    if not repository.cancel_if_pending(conn, request_id):
-        raise ApiError(409, CANCEL_NOT_PENDING)
+    with conn.transaction():
+        if not repository.cancel_if_pending(conn, request_id):
+            raise ApiError(409, CANCEL_NOT_PENDING)
+        post = posts_repo.get_brief(conn, current["post_id"], include_deleted=True)
+        if post is not None:
+            notify(
+                conn,
+                user_id=post["owner_id"],
+                notif_type="request_cancelled",
+                message=f'{user["full_name"]} đã hủy yêu cầu nhận "{post["title"]}"',
+                actor_id=user["id"],
+                post_id=post["id"],
+                request_id=request_id,
+            )
     return repository.get(conn, request_id)
 
 
@@ -88,17 +104,15 @@ def list_post_requests(conn: Connection, user: dict, post_id: int, query: Reques
 
 
 def _check_reviewer(conn: Connection, user: dict, request_id: int, *, lock: bool) -> tuple[dict, dict]:
-    """Trả (yêu cầu, bài) sau khi kiểm tra 404/403. lock=True: khóa bài rồi khóa yêu cầu."""
     current = repository.get_brief(conn, request_id)
     if current is None:
         raise ApiError(404, REQUEST_NOT_FOUND)
-    # include_deleted: bài đã ẩn thì không còn yêu cầu chờ, sẽ ra 409 ở bước sau thay vì 404.
     post = (posts_repo.lock(conn, current["post_id"], include_deleted=True) if lock
             else posts_repo.get_brief(conn, current["post_id"], include_deleted=True))
     if post["owner_id"] != user["id"]:
         raise ApiError(403, NOT_POST_OWNER)
     if lock:
-        current = repository.get_brief(conn, request_id, lock=True)  # đọc lại sau khi đã khóa
+        current = repository.get_brief(conn, request_id, lock=True)
     return current, post
 
 
@@ -116,7 +130,17 @@ def accept_request(conn: Connection, user: dict, request_id: int) -> dict:
             handover_id = handovers_repo.create(
                 conn, request_id=request_id, post_id=post["id"], receive_method=request["receive_method"]
             )
-    except pg_errors.UniqueViolation:  # đề phòng: DB không cho 2 yêu cầu accepted cùng một bài
+            notify(
+                conn,
+                user_id=request["requester_id"],
+                notif_type="request_accepted",
+                message=f'Yêu cầu nhận "{post["title"]}" của bạn đã được chấp nhận',
+                actor_id=user["id"],
+                post_id=post["id"],
+                request_id=request_id,
+                handover_id=handover_id,
+            )
+    except pg_errors.UniqueViolation:
         raise ApiError(409, POST_UNAVAILABLE)
     return {
         "request": repository.get(conn, request_id),
@@ -126,9 +150,21 @@ def accept_request(conn: Connection, user: dict, request_id: int) -> dict:
 
 
 def reject_request(conn: Connection, user: dict, request_id: int, data: RejectBody | None) -> dict:
-    _check_reviewer(conn, user, request_id, lock=False)
+    current, post = _check_reviewer(conn, user, request_id, lock=False)
     reason = data.reason if data else None
-    # Đổi có điều kiện ngay trong câu UPDATE: nếu yêu cầu vừa được chấp nhận/hủy thì không đổi gì.
-    if not repository.reject_if_pending(conn, request_id, reason):
-        raise ApiError(409, REVIEW_NOT_PENDING)
+    with conn.transaction():
+        if not repository.reject_if_pending(conn, request_id, reason):
+            raise ApiError(409, REVIEW_NOT_PENDING)
+        msg = f'Yêu cầu nhận "{post["title"]}" đã bị từ chối'
+        if reason:
+            msg += f". Lý do: {reason}"
+        notify(
+            conn,
+            user_id=current["requester_id"],
+            notif_type="request_rejected",
+            message=msg,
+            actor_id=user["id"],
+            post_id=post["id"],
+            request_id=request_id,
+        )
     return repository.get(conn, request_id)
