@@ -136,9 +136,10 @@ def cancel_accepted(conn: Connection, request_id: int, cancelled_by: str) -> Non
     )
 
 
-def reject_all_pending(conn: Connection, post_id: int, reason: str) -> None:
-    conn.execute(
+def reject_all_pending(conn: Connection, post_id: int, reason: str) -> list[dict]:
+    """Trả về id, requester_id của các yêu cầu vừa bị từ chối, để gửi thông báo."""
+    return conn.execute(
         "UPDATE receive_requests SET status = 'rejected', rejection_reason = %s "
-        "WHERE post_id = %s AND status = 'pending'",
+        "WHERE post_id = %s AND status = 'pending' RETURNING id, requester_id",
         (reason, post_id),
-    )
+    ).fetchall()

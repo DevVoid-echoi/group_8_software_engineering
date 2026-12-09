@@ -184,6 +184,7 @@ def test_send_request_twice_at_once_creates_only_one(client, make_user, post_pay
 
     _, oh = make_user()
     requester, _ = make_user()
+    requester["full_name"] = requester["fullName"]  # service nhận user theo tên cột DB
     post = new_post(client, oh, post_payload)
     results = run_concurrently(
         [lambda conn: service.create_request(conn, requester, post["id"], CreateRequestBody(receive_method="direct"))] * 2

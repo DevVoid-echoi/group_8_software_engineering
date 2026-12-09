@@ -9,6 +9,7 @@ from app.posts import repository as posts_repo
 from app.posts.service import POST_NOT_FOUND
 from app.receive_requests import repository
 from app.receive_requests.schemas import CreateRequestBody, RejectBody, RequestListQuery
+from app.users import repository as users_repo
 
 REQUEST_NOT_FOUND = "Không tìm thấy yêu cầu nhận đồ"
 OWN_POST = "Bạn không thể xin nhận món đồ của chính mình"
@@ -32,6 +33,8 @@ def create_request(conn: Connection, user: dict, post_id: int, data: CreateReque
                 raise ApiError(404, POST_NOT_FOUND)
             if post["owner_id"] == user["id"]:
                 raise ApiError(403, OWN_POST)
+            if users_repo.get_by_id(conn, post["owner_id"])["status"] == "locked":  # doc 8.25
+                raise ApiError(404, POST_NOT_FOUND)
             active = repository.find_active_status(conn, post_id, user["id"])
             if active == "rejected":
                 raise ApiError(409, REJECTED_BEFORE)
@@ -73,9 +76,10 @@ def cancel_request(conn: Connection, user: dict, request_id: int) -> dict:
     if current["requester_id"] != user["id"]:
         raise ApiError(403, NOT_REQUESTER)
     with conn.transaction():
+        # Khóa bài trước yêu cầu (thứ tự chung), nếu không sẽ deadlock khi admin ẩn bài cùng lúc.
+        post = posts_repo.lock(conn, current["post_id"], share=True, include_deleted=True)
         if not repository.cancel_if_pending(conn, request_id):
             raise ApiError(409, CANCEL_NOT_PENDING)
-        post = posts_repo.get_brief(conn, current["post_id"], include_deleted=True)
         if post is not None:
             notify(
                 conn,
@@ -123,7 +127,7 @@ def accept_request(conn: Connection, user: dict, request_id: int) -> dict:
             request, post = _check_reviewer(conn, user, request_id, lock=True)
             if request["status"] != "pending":
                 raise ApiError(409, REVIEW_NOT_PENDING)
-            if post["status"] != "available" or post["deleted_at"] is not None:
+            if post["status"] != "available" or post["deleted_at"] or post["hidden_at"]:
                 raise ApiError(409, POST_UNAVAILABLE)
             repository.set_accepted(conn, request_id)
             posts_repo.set_status(conn, post["id"], "reserved")
@@ -144,7 +148,7 @@ def accept_request(conn: Connection, user: dict, request_id: int) -> dict:
         raise ApiError(409, POST_UNAVAILABLE)
     return {
         "request": repository.get(conn, request_id),
-        "post": posts_repo.get_detail(conn, post["id"]),
+        "post": posts_repo.get_detail(conn, post["id"], include_deleted=True),
         "handover": handovers_repo.get(conn, handover_id),
     }
 
@@ -153,6 +157,7 @@ def reject_request(conn: Connection, user: dict, request_id: int, data: RejectBo
     current, post = _check_reviewer(conn, user, request_id, lock=False)
     reason = data.reason if data else None
     with conn.transaction():
+        posts_repo.lock(conn, post["id"], share=True, include_deleted=True)  # bài trước, yêu cầu sau
         if not repository.reject_if_pending(conn, request_id, reason):
             raise ApiError(409, REVIEW_NOT_PENDING)
         msg = f'Yêu cầu nhận "{post["title"]}" đã bị từ chối'
