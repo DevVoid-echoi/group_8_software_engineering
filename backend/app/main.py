@@ -12,6 +12,7 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from psycopg import Connection
 
+from app.admin.router import router as admin_router
 from app.auth.router import router as auth_router
 from app.categories.router import router as categories_router
 from app.core.config import get_settings
@@ -33,7 +34,7 @@ async def lifespan(app: FastAPI):
     close_pool()
 
 
-app = FastAPI(title="Group 8 API", version="0.2.0", lifespan=lifespan, redoc_url=None)
+app = FastAPI(title="Group 8 API", version="0.3.0", lifespan=lifespan, redoc_url=None)
 
 app.middleware("http")(catch_unexpected_errors)
 app.add_middleware(
@@ -52,6 +53,7 @@ app.include_router(posts_router)
 app.include_router(requests_router)
 app.include_router(handovers_router)
 app.include_router(notifications_router)
+app.include_router(admin_router)
 
 
 @app.get("/api/health", tags=["health"])
