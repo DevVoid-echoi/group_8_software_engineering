@@ -1,9 +1,11 @@
 -- ============================================================================
--- THIẾT KẾ CƠ SỞ DỮ LIỆU POSTGRESQL (SCHEMA) - SPRINT 1 + SPRINT 2
+-- THIẾT KẾ CƠ SỞ DỮ LIỆU POSTGRESQL (SCHEMA) - SPRINT 1 + 2 + 3
 -- Hệ thống: Chia sẻ / Trao tặng đồ cũ
 -- ============================================================================
 
 -- Xóa bảng cũ nếu cần chạy lại từ đầu
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS reviews CASCADE;
 DROP TABLE IF EXISTS handovers CASCADE;
 DROP TABLE IF EXISTS receive_requests CASCADE;
 DROP TABLE IF EXISTS posts CASCADE;
@@ -23,7 +25,13 @@ CREATE TABLE users (
     address TEXT,
     role VARCHAR(20) NOT NULL DEFAULT 'user'
         CONSTRAINT chk_users_role CHECK (role IN ('user', 'admin')),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- Sprint 3: admin khóa tài khoản.
+    status VARCHAR(20) NOT NULL DEFAULT 'active'
+        CONSTRAINT chk_users_status CHECK (status IN ('active', 'locked')),
+    locked_at TIMESTAMPTZ,
+    lock_reason VARCHAR(500),
+    CONSTRAINT chk_users_locked_at CHECK ((status = 'locked') = (locked_at IS NOT NULL))
 );
 
 -- 2. Bảng CATEGORIES (Danh mục đồ)
@@ -54,7 +62,12 @@ CREATE TABLE posts (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     -- Sprint 2: bài từng có yêu cầu thì xóa = ẩn (ghi thời điểm), NULL = đang hiển thị.
-    deleted_at TIMESTAMPTZ
+    deleted_at TIMESTAMPTZ,
+    -- Sprint 3: admin ẩn bài, có lý do và hiện lại được. NULL = không bị ẩn.
+    hidden_at TIMESTAMPTZ,
+    hidden_reason VARCHAR(500),
+    hidden_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    CONSTRAINT chk_posts_hidden_reason CHECK (hidden_reason IS NULL OR hidden_at IS NOT NULL)
 );
 
 -- 4. INDEX tối ưu hiệu năng truy vấn cho API (GET /api/posts)
@@ -156,3 +169,53 @@ CREATE TRIGGER trg_handovers_updated_at
 BEFORE UPDATE ON handovers
 FOR EACH ROW
 EXECUTE FUNCTION update_updated_at_column();
+
+-- ============================================================================
+-- SPRINT 3: ĐÁNH GIÁ VÀ THÔNG BÁO (doc mục 8.27)
+-- ============================================================================
+
+-- 9. Bảng REVIEWS (Đánh giá sau lượt bàn giao)
+-- Không lưu vai trò: reviewee là chủ bài thì là giver, ngược lại là receiver.
+CREATE TABLE IF NOT EXISTS reviews (
+    id SERIAL PRIMARY KEY,
+    handover_id INTEGER NOT NULL REFERENCES handovers(id) ON DELETE RESTRICT,
+    reviewer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    reviewee_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    rating SMALLINT NOT NULL
+        CONSTRAINT chk_reviews_rating CHECK (rating BETWEEN 1 AND 5),
+    comment VARCHAR(1000),
+    -- Admin ẩn đánh giá: hidden_at NULL = đang hiển thị.
+    hidden_at TIMESTAMPTZ,
+    hidden_reason VARCHAR(500),
+    hidden_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_reviews_handover_reviewer UNIQUE (handover_id, reviewer_id),
+    CONSTRAINT chk_reviews_not_self CHECK (reviewer_id <> reviewee_id),
+    CONSTRAINT chk_reviews_hidden_reason CHECK (hidden_reason IS NULL OR hidden_at IS NOT NULL)
+);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewee_created ON reviews(reviewee_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewer_created ON reviews(reviewer_id, created_at DESC);
+
+-- 10. Bảng NOTIFICATIONS (Thông báo)
+CREATE TABLE IF NOT EXISTS notifications (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    type VARCHAR(30) NOT NULL CHECK (type IN (
+        'request_received', 'request_cancelled', 'request_accepted', 'request_rejected',
+        'handover_updated', 'handover_completed', 'handover_cancelled',
+        'review_received', 'post_hidden', 'post_restored'
+    )),
+    message VARCHAR(500) NOT NULL,
+    actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    post_id INTEGER REFERENCES posts(id) ON DELETE SET NULL,
+    request_id INTEGER REFERENCES receive_requests(id) ON DELETE SET NULL,
+    handover_id INTEGER REFERENCES handovers(id) ON DELETE SET NULL,
+    review_id INTEGER
+        CONSTRAINT fk_notifications_review REFERENCES reviews(id) ON DELETE SET NULL,
+    is_read BOOLEAN NOT NULL DEFAULT FALSE,
+    read_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_notifications_read_at CHECK (is_read = (read_at IS NOT NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON notifications(user_id) WHERE is_read = FALSE;

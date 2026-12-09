@@ -56,6 +56,12 @@ Migration chạy trong 1 transaction: lỗi giữa chừng thì không thay đ�
 bài `reserved` chưa có người được chọn (do Sprint 1 cho đổi trạng thái bằng tay) được mở lại thành `available`,
 nếu không chủ bài sẽ không sửa trạng thái hay xóa bài đó được nữa.
 
+### Nâng cấp Sprint 2 lên Sprint 3
+
+Chạy `migrations/sprint3.sql` theo cách tương tự, **trước khi** chạy backend mới (backend đọc cột `users.status`).
+File thêm cột khóa tài khoản (`users`), cột ẩn bài (`posts`), bảng `reviews` và `notifications`.
+DB đã chạy bản cũ của file này (chỉ có `notifications`) vẫn phải chạy lại.
+
 ## 5. Các ràng buộc Sprint 2 trong DB
 
 Backend kiểm tra trước để trả lỗi rõ ràng, DB chặn thêm một lớp kể cả khi hai request tới cùng lúc:
