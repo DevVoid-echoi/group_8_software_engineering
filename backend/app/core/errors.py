@@ -29,6 +29,9 @@ DEFAULT_MESSAGES = {
     500: "Máy chủ đang gặp lỗi, vui lòng thử lại sau",
 }
 
+# FE so khớp nguyên văn câu này để đăng xuất người dùng (frontend/js/utils/auth-guard.js).
+ACCOUNT_LOCKED = "Tài khoản đã bị khóa"
+
 # Tên trường (theo JSON camelCase) -> tên tiếng Việt để ghép vào thông báo lỗi.
 FIELD_LABELS = {
     "fullName": "họ và tên",
@@ -52,14 +55,21 @@ FIELD_LABELS = {
     "meetingTime": "thời gian",
     "meetingLocation": "địa điểm",
     "role": "vai trò",
+    "name": "tên danh mục",
+    "visibility": "tình trạng hiển thị",
+    "ownerId": "mã chủ bài",
+    "reviewerId": "mã người viết",
+    "revieweeId": "mã người được đánh giá",
+    "rating": "số sao",
 }
 # Các trường FE hiển thị dạng ô chọn: "Vui lòng chọn ..." thay vì "Vui lòng nhập ..."
-SELECT_FIELDS = {"categoryId", "itemCondition", "status", "receiveMethod", "role"}
+SELECT_FIELDS = {"categoryId", "itemCondition", "status", "receiveMethod", "role", "visibility", "rating"}
 
 # Trường có thông báo riêng cho mọi lỗi sai giá trị (trừ khi thiếu trường).
 FIELD_MESSAGES = {
     "page": "Số trang phải là số nguyên từ 1 trở lên",
     "limit": "Số mục mỗi trang phải là số nguyên từ 1 đến 50",
+    "rating": "Số sao phải là số nguyên từ 1 đến 5",
     "meetingTime": "Thời gian phải theo dạng ISO 8601 có múi giờ, ví dụ 2026-11-25T08:00:00Z",
 }
 

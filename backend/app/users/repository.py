@@ -1,7 +1,7 @@
 """Truy cập bảng users. Không hàm nào trả password_hash ra ngoài, trừ get_login_row dùng để kiểm tra mật khẩu."""
 from psycopg import Connection
 
-PUBLIC_COLUMNS = "id, full_name, email, phone, address, role, created_at"
+PUBLIC_COLUMNS = "id, full_name, email, phone, address, role, status, created_at"
 
 
 def get_by_id(conn: Connection, user_id: int) -> dict | None:

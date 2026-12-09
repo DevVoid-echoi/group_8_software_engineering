@@ -10,6 +10,7 @@ from app.core.schemas import PG_INT_MAX
 from app.notifications import service
 from app.notifications.schemas import (
     NotificationListQuery,
+    NotificationListResponse,
     NotificationSingleResponse,
     ReadAllResponse,
     UnreadCountResponse,
@@ -19,7 +20,7 @@ router = APIRouter(prefix="/api", tags=["notifications"])
 NotifId = Annotated[int, Path(ge=1, le=PG_INT_MAX)]
 
 
-@router.get("/users/me/notifications")
+@router.get("/users/me/notifications", response_model=NotificationListResponse)
 def list_my_notifications(
     query: Annotated[NotificationListQuery, Query()],
     user: Annotated[dict, Depends(get_current_user)],

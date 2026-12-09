@@ -1,6 +1,7 @@
 // Wrapper cho fetch: gửi/nhận JSON, gắn token, chuẩn hóa lỗi theo spec 8.3.
 import { API_BASE } from '../config.js';
 import { getToken, clearAuth } from '../utils/storage.js';
+import { isLockedError, redirectToLoginLocked } from '../utils/auth-guard.js';
 
 export class ApiError extends Error {
   /**
@@ -66,6 +67,7 @@ export async function request(path, { method = 'GET', body, auth = false } = {})
   if (!res.ok) {
     // Token hết hạn / không hợp lệ: xóa phiên để giao diện về trạng thái khách.
     if (res.status === 401 && auth) clearAuth();
+    if (auth && isLockedError(res.status, data?.message)) redirectToLoginLocked();
     const message = data?.message || DEFAULT_MESSAGES[res.status] || 'Đã có lỗi xảy ra';
     throw new ApiError(res.status, message, data?.errors || null);
   }

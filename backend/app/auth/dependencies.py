@@ -6,7 +6,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg import Connection
 
 from app.core.db import get_conn
-from app.core.errors import ApiError
+from app.core.errors import ACCOUNT_LOCKED, ApiError
 from app.core.security import decode_access_token
 from app.users import repository as users_repo
 
@@ -27,4 +27,13 @@ def get_current_user(
     user = users_repo.get_by_id(conn, user_id)
     if user is None:
         raise ApiError(401, "Tài khoản không tồn tại")
+    if user["status"] == "locked":  # doc 8.25: token cũ mất hiệu lực ngay, không chờ hết hạn
+        raise ApiError(403, ACCOUNT_LOCKED)
+    return user
+
+
+def require_admin(user: Annotated[dict, Depends(get_current_user)]) -> dict:
+    """Dùng cho mọi API /api/admin/*. Role đọc từ DB (không phải từ token), nên đổi role có hiệu lực ngay."""
+    if user["role"] != "admin":
+        raise ApiError(403, "Bạn không có quyền quản trị")
     return user

@@ -45,7 +45,9 @@ def _format_handover_detail(method: str, m_time: datetime | None, m_loc: str | N
 
 
 def get_post_handover(conn: Connection, user: dict, post_id: int) -> dict:
-    if posts_repo.get_brief(conn, post_id) is None:
+    # Bài đã trao rồi bị admin ẩn vẫn xem được bàn giao: lịch sử được giữ (doc 8.24).
+    post = posts_repo.get_brief(conn, post_id, include_deleted=True)
+    if post is None or post["deleted_at"] is not None:
         raise ApiError(404, POST_NOT_FOUND)
     handover = repository.get_current_for_post(conn, post_id)
     if handover is None:
@@ -151,7 +153,10 @@ def complete_handover(conn: Connection, user: dict, handover_id: int) -> dict:
                 post_id=post["id"],
                 request_id=req["id"],
             )
-    return {"handover": repository.get(conn, handover_id), "post": posts_repo.get_detail(conn, post["id"])}
+    return {
+        "handover": repository.get(conn, handover_id),
+        "post": posts_repo.get_detail(conn, post["id"], include_deleted=True),
+    }
 
 
 def cancel_handover(conn: Connection, user: dict, handover_id: int) -> dict:
@@ -180,7 +185,7 @@ def cancel_handover(conn: Connection, user: dict, handover_id: int) -> dict:
     return {
         "handover": repository.get(conn, handover_id),
         "request": requests_repo.get(conn, request["id"]),
-        "post": posts_repo.get_detail(conn, post["id"]),
+        "post": posts_repo.get_detail(conn, post["id"], include_deleted=True),
     }
 
 

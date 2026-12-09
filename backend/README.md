@@ -65,6 +65,7 @@ Nhờ vậy test kiểm tra luôn file SQL của repo. Schema còn sót do lần
 |---|---|
 | `tests/test_api.py` | API Sprint 1 (đã cập nhật luật Sprint 2), CORS, format lỗi |
 | `tests/test_sprint2.py` | 14 API mới, luật chuyển trạng thái, 2 tình huống bấm cùng lúc |
+| `tests/test_admin.py` | Feature 14: quyền admin, khóa tài khoản, ẩn bài, danh mục, ẩn đánh giá, bấm cùng lúc |
 | `tests/test_seed.py` | `scripts/seed_demo.py` chạy 2 lần vẫn đúng |
 | `tests/test_docs.py` | mọi câu thông báo trong `docs/api-sprint2.md` đều có thật |
 
@@ -88,6 +89,8 @@ backend/
 │   ├── categories/        # GET /api/categories
 │   ├── posts/             # /api/posts: danh sách, chi tiết, tạo, sửa, xóa
 │   ├── receive_requests/  # gửi, hủy, xem, chấp nhận, từ chối yêu cầu nhận đồ
+│   ├── notifications/     # thông báo (Sprint 3)
+│   ├── admin/             # /api/admin: người dùng, bài đăng, danh mục, đánh giá (Feature 14, chỉ admin)
 │   └── handovers/         # xem, liên hệ, cập nhật, hoàn thành, hủy bàn giao, lịch sử
 ├── scripts/seed_demo.py   # tạo tài khoản, bài đăng và luồng trao nhận mẫu
 └── tests/                 # test toàn bộ API theo spec
@@ -119,6 +122,10 @@ mỗi người 1 yêu cầu còn hiệu lực cho mỗi bài). Test có chạy s
 | `meetingTime` không có múi giờ | 400, vì không biết là giờ nào. FE gửi dạng `...Z` | `handovers/schemas.py` |
 | `meetingTime` trong quá khứ | 400 nếu đổi sang giờ mới trong quá khứ; gửi lại đúng giờ cũ thì vẫn nhận | `handovers/service.py` |
 | Yêu cầu của bài đã ẩn | Vẫn hiện trong "Yêu cầu đã gửi" của người xin (giữ lịch sử) | `receive_requests/repository.py` |
+| Người thường gọi `/api/admin/*` với dữ liệu sai | 403 trước, không kiểm tra dữ liệu hay id có tồn tại không | `auth/dependencies.py`, `require_admin` |
+| Lý do ẩn bài dài làm thông báo quá 500 ký tự | Cắt bớt, thêm "…" (lý do đầy đủ vẫn lưu ở bài) | `admin/service.py` |
+| Admin ẩn bài của chính mình | Không tự gửi thông báo (doc 8.21) | `admin/service.py` |
+| Xem bàn giao của bài đã trao rồi bị ẩn | Hai bên vẫn xem được, vì lịch sử được giữ | `handovers/service.py` |
 | Tham số lọc để trống (`?q=`) | Coi như không lọc | `posts/schemas.py` |
 | Đăng nhập với email sai định dạng | 401 "Email hoặc mật khẩu không đúng" (spec chỉ báo 400 khi thiếu trường) | `auth/schemas.py` |
 | Mật khẩu dài hơn 72 byte | 400, vì bcrypt chỉ dùng 72 byte đầu | `auth/schemas.py` |

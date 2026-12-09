@@ -1,0 +1,26 @@
+/* Các trang quản trị (Feature 14). Thẻ, nhãn, hộp thoại dùng lại từ flow.css. */
+.admin-page { max-width: 960px; }
+#admin-nav { margin-bottom: 1.5rem; }
+#admin-nav:empty { display: none; }
+.tabs .tab[aria-current="page"] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+.admin-filters { display: flex; flex-wrap: wrap; gap: 0.85rem; align-items: flex-end; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 14px; padding: 1.25rem; }
+.admin-filters .field { margin: 0; flex: 1 1 150px; }
+.admin-filters select { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius); font: inherit; background: #fff; }
+.admin-filters .actions { margin: 0; flex-basis: 100%; }
+.admin-page .hint[role="status"] { margin: 1rem 0 0.75rem; min-height: 1.4em; }
+
+.badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; }
+.badge-admin { background: var(--color-info-soft); color: var(--color-info); }
+.badge-active, .badge-visible, .badge-false { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+.badge-locked, .badge-hidden, .badge-true { background: var(--color-danger-soft); color: var(--color-danger); }
+
+.stars { color: #8a6015; letter-spacing: 0.1em; }
+.admin-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.admin-row h2 { margin: 0; }
+.panel form.admin-name-form { margin: 0; }
+.admin-name-form .field { margin: 0; }
+
+.admin-detail { width: min(640px, 100% - 2rem); }
+.admin-detail .thumb { aspect-ratio: 16 / 9; margin-block: 0.5rem 1rem; }
+.admin-detail .thumb img { object-fit: contain; }

@@ -1,7 +1,7 @@
 from psycopg import Connection, errors as pg_errors
 
 from app.auth.schemas import LoginRequest, RegisterRequest
-from app.core.errors import ApiError
+from app.core.errors import ACCOUNT_LOCKED, ApiError
 from app.core.security import create_access_token, hash_password, verify_password
 from app.users import repository as users_repo
 from app.users.service import EMAIL_TAKEN
@@ -32,5 +32,7 @@ def login(conn: Connection, data: LoginRequest) -> tuple[str, dict]:
     password_ok = verify_password(data.password, row["password_hash"] if row else None)
     if row is None or not password_ok:
         raise ApiError(401, WRONG_CREDENTIALS)
+    if row["status"] == "locked":  # kiểm tra sau mật khẩu để không lộ email nào bị khóa (doc 8.25)
+        raise ApiError(403, ACCOUNT_LOCKED)
     user = {k: v for k, v in row.items() if k != "password_hash"}
     return create_access_token(user["id"], user["role"]), user

@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import field_validator
 
-from app.core.schemas import CamelModel, ListQuery, UserBrief, UtcDatetime, vi_error
+from app.core.schemas import CamelModel, ListQuery, Pagination, UserBrief, UtcDatetime, vi_error
 
 NotificationType = Literal[
     "request_received",
@@ -48,6 +48,12 @@ class NotificationOut(CamelModel):
     is_read: bool
     read_at: UtcDatetime | None = None
     created_at: UtcDatetime
+
+
+class NotificationListResponse(CamelModel):
+    data: list[NotificationOut]
+    pagination: Pagination
+    unread_count: int
 
 
 class NotificationSingleResponse(CamelModel):
