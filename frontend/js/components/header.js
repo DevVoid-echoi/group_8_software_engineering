@@ -43,7 +43,7 @@ function getTargetUrl(notif) {
     case 'review_received':
       return ROUTES.profile;
     case 'post_restored':
-      return notif.postId ? `${ROUTES.home}?postId=${notif.postId}` : ROUTES.myPosts;
+      return notif.postId ? `${ROUTES.home}#post=${notif.postId}` : ROUTES.myPosts;
     case 'post_hidden':
     default:
       return null;
@@ -204,9 +204,10 @@ function activityNav(here) {
     [ROUTES.home, 'Tìm đồ'], [ROUTES.myPosts, 'Bài đăng của tôi'],
     [ROUTES.myRequests, 'Yêu cầu đã gửi'], [ROUTES.history, 'Lịch sử trao nhận'],
   ];
+  if (getCurrentUser()?.role === 'admin') links.push([ROUTES.adminUsers, 'Quản trị']);
   for (const [href, label] of links) {
     const link = el('a', { href }, label);
-    if (here === href) link.setAttribute('aria-current', 'page');
+    if (here === href || (href === ROUTES.adminUsers && /\/admin-[a-z]+\.html$/.test(here))) link.setAttribute('aria-current', 'page');
     bar.append(link);
   }
   return bar;

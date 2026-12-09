@@ -52,6 +52,20 @@ Làm theo `apispec.md` mục 8.9–8.17. Cần backend cung cấp các API Sprin
 
 API mới nằm trong `js/api/requests.api.js`, `handovers.api.js`, `me.api.js`. Phần dùng chung ở `js/utils/` (`ui.js`, `paged-list.js`, `handover-form.js`, `labels.js`, `query.js`).
 
+## Sprint 3: quản trị (Feature 14)
+
+Làm theo `apispec.md` mục 8.24–8.25. Đăng nhập bằng tài khoản admin sẽ thấy mục **Quản trị** trên thanh điều hướng.
+
+| Màn hình | File | Nội dung |
+|---|---|---|
+| Người dùng | `pages/admin-users.html` | Tìm, lọc, khóa và mở khóa tài khoản |
+| Bài đăng | `pages/admin-posts.html` | Xem mọi bài (kể cả bị ẩn, đã xóa), ẩn và hiện lại |
+| Danh mục | `pages/admin-categories.html` | Thêm, đổi tên |
+| Đánh giá | `pages/admin-reviews.html` | Lọc, ẩn và hiện lại đánh giá |
+
+API ở `js/api/admin.api.js`, khung trang ở `js/components/admin-page.js`, danh sách nhiều bộ lọc ở `js/utils/filtered-list.js`.
+Tài khoản bị khóa: `js/api/client.js` tự xóa phiên và chuyển về trang đăng nhập.
+
 ## Chạy thử
 
 Frontend gọi API thật bằng `fetch`, không có dữ liệu giả lập, nên cần chạy cả backend. Cách nhanh nhất, từ thư mục gốc repo:

@@ -21,4 +21,8 @@ export const ROUTES = {
   postRequests: page('pages/post-requests.html'),
   handover: page('pages/handover.html'),
   history: page('pages/history.html'),
+  adminUsers: page('pages/admin-users.html'),
+  adminPosts: page('pages/admin-posts.html'),
+  adminCategories: page('pages/admin-categories.html'),
+  adminReviews: page('pages/admin-reviews.html'),
 };
