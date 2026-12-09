@@ -23,6 +23,8 @@ function init() {
   // Thông báo khi vừa đăng ký xong hoặc bị đá ra do hết phiên.
   if (params.get('registered') === '1') {
     setFormAlert(form, 'Đăng ký thành công! Mời bạn đăng nhập.', 'success');
+  } else if (params.get('locked') === '1') {
+    setFormAlert(form, 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
   } else if (params.get('expired') === '1') {
     setFormAlert(form, 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.', 'info');
   } else if (params.get('next')) {

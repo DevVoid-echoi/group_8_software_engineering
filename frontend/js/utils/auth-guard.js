@@ -28,6 +28,14 @@ export function redirectToLoginExpired() {
   window.location.replace(`${ROUTES.login}?expired=1&next=${next}`);
 }
 
+/** Tài khoản bị admin khóa (spec 8.25): mọi API cần đăng nhập đều trả 403 với đúng câu này. */
+export const isLockedError = (status, message) => status === 403 && message === 'Tài khoản đã bị khóa';
+
+export function redirectToLoginLocked() {
+  clearAuth();
+  window.location.replace(`${ROUTES.login}?locked=1`);
+}
+
 export function logout() {
   clearAuth();
   window.location.assign(ROUTES.home);

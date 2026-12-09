@@ -29,6 +29,16 @@ if (requireAuth()) {
 const myRequestsLink = () => el('a', { class: 'btn btn-ghost', href: ROUTES.myRequests }, 'Yêu cầu đã gửi');
 const myPostsLink = () => el('a', { class: 'btn btn-ghost', href: ROUTES.myPosts }, 'Bài đăng của tôi');
 
+/** Bài bị admin ẩn hoặc chủ bài bị khóa thì API công khai trả 404, nhưng hai bên vẫn phải xem và hủy được bàn giao. */
+async function loadPost(handover) {
+  try {
+    return (await getPost(postId)).post;
+  } catch (error) {
+    if (error.status !== 404) throw error;
+    return { id: postId, title: 'Bài đăng hiện không hiển thị', status: handover.status === 'completed' ? 'given' : 'reserved', unavailable: true };
+  }
+}
+
 async function load() {
   if (!Number.isInteger(postId) || postId < 1) {
     root.replaceChildren(stateBox('Chưa chọn bài đăng', 'Mở bàn giao từ Bài đăng của tôi hoặc Yêu cầu đã gửi.', myPostsLink(), myRequestsLink()));
@@ -37,7 +47,7 @@ async function load() {
   root.replaceChildren(stateBox('Đang tải thông tin bàn giao…'));
   try {
     const [{ user }, { handover }] = await Promise.all([getMe(), getPostHandover(postId)]);
-    const { post } = await getPost(postId);
+    const post = await loadPost(handover);
     // Liên hệ chỉ được cấp khi lượt bàn giao còn chờ; lỗi ở đây không chặn cả trang.
     let contact = null;
     let contactError = null;
@@ -70,7 +80,7 @@ function render({ handover, post, contact, contactError, isOwner }) {
       [shipping ? 'Địa chỉ giao hàng' : 'Địa điểm gặp', handover.meetingLocation || 'Chưa thống nhất'],
       ...(handover.completedAt ? [['Hoàn thành lúc', formatDateTime(handover.completedAt)]] : []),
     ]),
-    el('div', { class: 'actions' }, el('a', { class: 'btn btn-ghost', href: `${ROUTES.home}#post=${post.id}` }, 'Xem bài đăng'),
+    el('div', { class: 'actions' }, !post.unavailable && el('a', { class: 'btn btn-ghost', href: `${ROUTES.home}#post=${post.id}` }, 'Xem bài đăng'),
       !pending && el('a', { class: 'btn btn-ghost', href: ROUTES.history }, 'Lịch sử trao nhận')));
 
   const sections = [overview];
