@@ -61,6 +61,7 @@ FIELD_LABELS = {
     "reviewerId": "mã người viết",
     "revieweeId": "mã người được đánh giá",
     "rating": "số sao",
+    "comment": "nhận xét",
 }
 # Các trường FE hiển thị dạng ô chọn: "Vui lòng chọn ..." thay vì "Vui lòng nhập ..."
 SELECT_FIELDS = {"categoryId", "itemCondition", "status", "receiveMethod", "role", "visibility", "rating"}
