@@ -8,11 +8,13 @@ import { el, button, stateBox, handledAuthError } from './ui.js';
  * @param {HTMLElement} options.pager  nơi vẽ nút chuyển trang
  * @param {(query: {page: number, limit: number}) => Promise<{data: any[], pagination: object}>} options.load
  * @param {(item: any) => Node} options.render
- * @param {[string, string]} options.empty  [tiêu đề, mô tả] khi không có mục nào
+ * @param {[string, string] | (() => [string, string])} options.empty  [tiêu đề, mô tả] khi không có mục nào;
+ *        truyền hàm nếu câu thông báo đổi theo bộ lọc đang chọn
  * @param {string} options.errorTitle
  * @param {number} [options.pageSize]
  * @param {(pagination: object) => void} [options.onLoaded]  vd. cập nhật số đếm cạnh tiêu đề
- * @returns {{reload: () => Promise<void>}}
+ * @returns {{reload: () => Promise<void>, restart: () => Promise<void>}}
+ *          restart: về trang 1 rồi tải lại, dùng khi đổi bộ lọc
  */
 export function localPagedList({ body, pager, load, render, empty, errorTitle, pageSize = 5, onLoaded }) {
   let page = 1;
@@ -28,7 +30,7 @@ export function localPagedList({ body, pager, load, render, empty, errorTitle, p
       // Trang hiện tại không còn dữ liệu (vd. vừa đánh giá mục cuối) thì lùi về trang cuối.
       if (page > Math.max(1, pagination.totalPages)) { page = Math.max(1, pagination.totalPages); await reload(); return; }
       onLoaded?.(pagination);
-      if (!data.length) { body.replaceChildren(stateBox(...empty)); return; }
+      if (!data.length) { body.replaceChildren(stateBox(...(typeof empty === 'function' ? empty() : empty))); return; }
       body.replaceChildren(...data.map(render));
       if (pagination.totalPages > 1) {
         const previous = button('← Trước', 'btn-ghost', () => { page -= 1; reload(); });
@@ -44,5 +46,5 @@ export function localPagedList({ body, pager, load, render, empty, errorTitle, p
   }
 
   reload();
-  return { reload };
+  return { reload, restart: () => { page = 1; return reload(); } };
 }
