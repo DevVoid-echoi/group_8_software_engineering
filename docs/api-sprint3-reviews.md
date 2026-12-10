@@ -77,9 +77,11 @@ và của tài khoản bị khóa. `rating.average` làm tròn 1 chữ số th�
 
 | Màn hình | File | API |
 |---|---|---|
+| Bàn giao → khung **Đánh giá** hiện ngay khi lượt hoàn thành hoặc bị hủy | `frontend/js/components/handover-review.js` | 1, 2, 3 |
 | Lịch sử trao nhận → mục **Chờ đánh giá** + hộp thoại chấm sao | `frontend/js/components/pending-reviews.js`, `review-dialog.js` | 1, 2 |
+| Menu → số lượt chờ đánh giá cạnh “Lịch sử trao nhận” | `frontend/js/components/header.js` | 2 |
 | Tài khoản → mục **Đánh giá đã gửi** | `frontend/js/components/sent-reviews.js` | 3 |
 | Hồ sơ công khai `pages/user.html?id=…` | `frontend/js/pages/user.js` | 4, 5 |
 
 Thông báo `handover_completed`, `handover_cancelled` mở thẳng mục Chờ đánh giá (`history.html#cho-danh-gia`);
-thông báo `review_received` mở trang Tài khoản, có nút sang hồ sơ công khai của mình.
+thông báo `review_received` mở hồ sơ công khai của chính mình (`user.html?id=<mình>`), nơi đánh giá vừa nhận đứng đầu.

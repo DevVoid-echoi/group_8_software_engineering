@@ -1,6 +1,6 @@
 // Thanh điều hướng dùng chung. Mỗi trang đặt <header id="site-header"></header>
 // rồi gọi renderHeader(). Header đổi theo trạng thái đăng nhập.
-import { ROUTES } from '../config.js';
+import { ROUTES, userProfileUrl } from '../config.js';
 import { isLoggedIn, getCurrentUser } from '../utils/storage.js';
 import { logout } from '../utils/auth-guard.js';
 import {
@@ -41,8 +41,11 @@ function getTargetUrl(notif) {
     case 'handover_completed':
     case 'handover_cancelled':
       return `${ROUTES.history}#cho-danh-gia`;  // US11.7: mở thẳng mục chờ đánh giá
-    case 'review_received':
-      return ROUTES.profile;
+    case 'review_received': {
+      // US11.9: mở trang cá nhân công khai của chính mình, nơi đánh giá vừa nhận đứng đầu danh sách.
+      const me = getCurrentUser();
+      return me?.id ? userProfileUrl(me.id) : ROUTES.profile;
+    }
     case 'post_restored':
       return notif.postId ? `${ROUTES.home}#post=${notif.postId}` : ROUTES.myPosts;
     case 'post_hidden':
