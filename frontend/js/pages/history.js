@@ -2,6 +2,7 @@
 // Phía trên là mục "Chờ đánh giá" (US12.5); thông báo bàn giao kết thúc dẫn tới #cho-danh-gia (US11.7).
 import { renderHeader } from '../components/header.js';
 import { renderPendingReviews } from '../components/pending-reviews.js';
+import { personLink } from '../components/review-card.js';
 import { requireAuth } from '../utils/auth-guard.js';
 import { listMyHandovers } from '../api/handovers.api.js';
 import { ROUTES } from '../config.js';
@@ -21,7 +22,7 @@ if (requireAuth()) {
     render: (item) => el('article', { class: 'item' }, thumbnail(item.post.imageUrl, item.post.title),
       el('div', { class: 'item-body' },
         el('div', { class: 'item-head' }, el('h2', {}, item.post.title), el('span', { class: `badge badge-${item.role}` }, ROLES[item.role] || item.role)),
-        facts([[item.role === 'giver' ? 'Người nhận' : 'Người tặng', item.partner.fullName], ['Hoàn thành', formatDateTime(item.completedAt)]]),
+        facts([[item.role === 'giver' ? 'Người nhận' : 'Người tặng', personLink(item.partner)], ['Hoàn thành', formatDateTime(item.completedAt)]]),
         el('div', { class: 'actions' }, el('a', { class: 'btn btn-ghost', href: `${ROUTES.handover}?postId=${item.post.id}` }, 'Xem chi tiết')))),
   });
 }

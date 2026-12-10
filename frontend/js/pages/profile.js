@@ -7,6 +7,7 @@ import { profileEditor } from '../components/profile-editor.js';
 import { renderSentReviews } from '../components/sent-reviews.js';
 import { requireAuth, redirectToLoginExpired, logout } from '../utils/auth-guard.js';
 import { saveUser } from '../utils/storage.js';
+import { userProfileUrl } from '../config.js';
 
 const ROLE_LABELS = { user: 'Người dùng', admin: 'Quản trị viên' };
 
@@ -25,6 +26,8 @@ async function init() {
   try {
     const { user } = await getMe();
     show(user);
+    // Thông báo review_received mở trang này (US11.9): dẫn tiếp sang điểm và đánh giá mình nhận được.
+    document.getElementById('public-profile-link').href = userProfileUrl(user.id);
     setupEditor(user);
     status.hidden = true;
     card.hidden = false;

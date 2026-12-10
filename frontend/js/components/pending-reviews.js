@@ -1,6 +1,7 @@
 // Mục "Chờ đánh giá" (US12.5): các lượt đã hoàn thành hoặc đã hủy mà mình chưa đánh giá.
 import { listPendingReviews } from '../api/reviews.api.js';
 import { openReviewDialog } from './review-dialog.js';
+import { personLink } from './review-card.js';
 import { localPagedList } from '../utils/local-paged-list.js';
 import { el, button, facts, thumbnail, formatDateTime, notice } from '../utils/ui.js';
 
@@ -22,7 +23,7 @@ export function renderPendingReviews(root, flash) {
       el('div', { class: 'item-head' }, el('h3', {}, item.post.title),
         el('span', { class: `badge badge-${item.role}` }, ROLES[item.role] || item.role)),
       facts([
-        [item.role === 'giver' ? 'Người nhận' : 'Người tặng', item.partner.fullName],
+        [item.role === 'giver' ? 'Người nhận' : 'Người tặng', personLink(item.partner)],
         [ENDED[item.handoverStatus] || 'Kết thúc', formatDateTime(item.endedAt)],
       ]),
       el('div', { class: 'actions' }, button('Đánh giá', 'btn-primary', () => openReviewDialog({
