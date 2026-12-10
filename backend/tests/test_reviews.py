@@ -1,4 +1,7 @@
 """Feature 12: đánh giá người cho, người nhận (doc 8.20, 8.22; US12.1–12.5)."""
+import psycopg
+import pytest
+
 from app.reviews import service
 from app.reviews.schemas import CreateReviewBody
 from tests.test_sprint2 import new_post, run_concurrently, send_request
@@ -123,6 +126,39 @@ def test_send_review_twice_at_once_creates_only_one(client, make_user, post_payl
     assert sorted(map(str, results)) == ["409", "ok"]
     count = db.execute("SELECT count(*) AS n FROM reviews WHERE handover_id = %s", (t["handover"]["id"],)).fetchone()
     assert count["n"] == 1
+
+
+# ---------- Luật đánh giá do chính DB giữ (trigger trg_reviews_rules) ----------
+
+def test_database_enforces_review_rules(client, make_user, post_payload, db):
+    # Ghi thẳng vào bảng, không qua backend: DB vẫn phải chặn dữ liệu sai.
+    pending = trade(client, make_user, post_payload, finish=None)
+    done = trade(client, make_user, post_payload)
+    outsider, _ = make_user()
+    insert = ("INSERT INTO reviews (handover_id, reviewer_id, reviewee_id, rating) VALUES (%s, %s, %s, 5) RETURNING id")
+
+    def rejected(params, message):
+        with pytest.raises(psycopg.errors.CheckViolation) as error:
+            db.execute(insert, params)
+        assert message in str(error.value)
+
+    hid = done["handover"]["id"]
+    giver, receiver = done["giver"]["id"], done["receiver"]["id"]
+    rejected((pending["handover"]["id"], pending["receiver"]["id"], pending["giver"]["id"]),
+             "Chỉ đánh giá được khi bàn giao đã hoàn thành hoặc đã hủy")
+    rejected((hid, outsider["id"], giver), "Chỉ người cho và người nhận của lượt bàn giao được đánh giá nhau")
+    rejected((hid, receiver, outsider["id"]), "Chỉ người cho và người nhận của lượt bàn giao được đánh giá nhau")
+
+    review_id = db.execute(insert, (hid, receiver, giver)).fetchone()["id"]  # đúng luật thì DB nhận
+    with pytest.raises(psycopg.errors.CheckViolation, match="Đánh giá đã gửi không sửa được"):
+        db.execute("UPDATE reviews SET rating = 1 WHERE id = %s", (review_id,))
+    with pytest.raises(psycopg.errors.CheckViolation, match="Đánh giá đã gửi không sửa được"):
+        db.execute("UPDATE reviews SET comment = 'Sửa lại' WHERE id = %s", (review_id,))
+    # Admin ẩn / hiện vẫn được.
+    db.execute("UPDATE reviews SET hidden_at = now(), hidden_reason = 'Vi phạm' WHERE id = %s", (review_id,))
+    db.execute("UPDATE reviews SET hidden_at = NULL, hidden_reason = NULL WHERE id = %s", (review_id,))
+    with pytest.raises(psycopg.errors.UniqueViolation):  # mỗi người một lần mỗi lượt
+        db.execute(insert, (hid, receiver, giver))
 
 
 # ---------- US12.5: lượt chờ đánh giá ----------
