@@ -95,7 +95,7 @@ def test_review_body_validation(client, make_user, post_payload):
         assert res.status_code == 400, body
         assert res.json()["errors"] == {"rating": message}, body
     too_long = review(client, t["rh"], hid, {"rating": 5, "comment": "x" * 1001})
-    assert too_long.status_code == 400 and set(too_long.json()["errors"]) == {"comment"}
+    assert too_long.status_code == 400 and too_long.json()["errors"] == {"comment": "Nhận xét tối đa 1000 ký tự"}
     # Dữ liệu sai không làm mất lượt: gửi đúng sau đó vẫn được.
     assert review(client, t["rh"], hid, {"rating": 5, "comment": "x" * 1000}).status_code == 201
 

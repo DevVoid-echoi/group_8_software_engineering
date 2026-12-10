@@ -66,8 +66,9 @@ Nhờ vậy test kiểm tra luôn file SQL của repo. Schema còn sót do lần
 | `tests/test_api.py` | API Sprint 1 (đã cập nhật luật Sprint 2), CORS, format lỗi |
 | `tests/test_sprint2.py` | 14 API mới, luật chuyển trạng thái, 2 tình huống bấm cùng lúc |
 | `tests/test_admin.py` | Feature 14: quyền admin, khóa tài khoản, ẩn bài, danh mục, ẩn đánh giá, bấm cùng lúc |
+| `tests/test_reviews.py` | Feature 12: gửi đánh giá, lượt chờ, đánh giá đã gửi, hồ sơ công khai, bấm gửi 2 lần cùng lúc |
 | `tests/test_seed.py` | `scripts/seed_demo.py` chạy 2 lần vẫn đúng |
-| `tests/test_docs.py` | mọi câu thông báo trong `docs/api-sprint2.md` đều có thật |
+| `tests/test_docs.py` | mọi câu thông báo trong `docs/api-sprint2.md`, `docs/api-sprint3-reviews.md` đều có thật |
 
 ## Cấu trúc
 
