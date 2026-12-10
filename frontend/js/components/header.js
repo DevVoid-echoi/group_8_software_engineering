@@ -39,7 +39,7 @@ function getTargetUrl(notif) {
       return ROUTES.myRequests;
     case 'handover_completed':
     case 'handover_cancelled':
-      return ROUTES.history;
+      return `${ROUTES.history}#cho-danh-gia`;  // US11.7: mở thẳng mục chờ đánh giá
     case 'review_received':
       return ROUTES.profile;
     case 'post_restored':

@@ -1,5 +1,7 @@
 // Lịch sử trao nhận (US10.5): chỉ các lượt đã bàn giao.
+// Phía trên là mục "Chờ đánh giá" (US12.5); thông báo bàn giao kết thúc dẫn tới #cho-danh-gia (US11.7).
 import { renderHeader } from '../components/header.js';
+import { renderPendingReviews } from '../components/pending-reviews.js';
 import { requireAuth } from '../utils/auth-guard.js';
 import { listMyHandovers } from '../api/handovers.api.js';
 import { ROUTES } from '../config.js';
@@ -10,6 +12,7 @@ const ROLES = { giver: 'Bạn cho', receiver: 'Bạn nhận' };
 
 if (requireAuth()) {
   renderHeader();
+  renderPendingReviews(document.getElementById('cho-danh-gia'), document.getElementById('flash'));
   pagedList({
     root: document.getElementById('list'),
     filter: { name: 'role', label: 'Lọc theo vai trò', options: [['', 'Tất cả'], ['giver', 'Đã cho'], ['receiver', 'Đã nhận']] },
