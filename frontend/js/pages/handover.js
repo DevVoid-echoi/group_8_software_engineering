@@ -1,5 +1,5 @@
 // Bàn giao đồ (US9.4, US10.1–10.4).
-import { renderHeader } from '../components/header.js';
+import { renderHeader, refreshPendingReviewCount } from '../components/header.js';
 import { requireAuth } from '../utils/auth-guard.js';
 import { getMe } from '../api/auth.api.js';
 import { getPost } from '../../posts/posts.api.js';
@@ -179,6 +179,7 @@ function resultPanel(handover, isOwner) {
     message: 'Chỉ xác nhận khi đã trao trực tiếp hoặc người nhận đã nhận hàng. Bài chuyển sang Đã trao, các yêu cầu còn chờ sẽ bị từ chối. Không thể hoàn tác.',
     confirmText: 'Xác nhận đã bàn giao',
     onConfirm: () => finish(completeHandover, async () => {
+      refreshPendingReviewCount();  // lượt vừa kết thúc vào danh sách chờ đánh giá của cả hai bên
       await load();
       notice(flash, 'Bàn giao thành công. Cảm ơn bạn đã sẻ chia!');
     }),
@@ -189,6 +190,7 @@ function resultPanel(handover, isOwner) {
     message: 'Lượt bàn giao và yêu cầu được chọn chuyển sang Đã hủy. Món đồ trở lại trạng thái Còn đồ.',
     confirmText: 'Hủy bàn giao', danger: true,
     onConfirm: () => finish(cancelHandover, () => {
+      refreshPendingReviewCount();  // lượt đã hủy cũng được đánh giá (doc 8.22)
       notice(flash, 'Đã hủy bàn giao. Món đồ đã mở lại để nhận yêu cầu.');
       // Lượt đã hủy không còn đọc được qua GET /posts/:id/handover (spec 8.15).
       root.replaceChildren(stateBox('Lượt bàn giao đã hủy',
