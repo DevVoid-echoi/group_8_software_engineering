@@ -7,6 +7,8 @@ hàm backend xử lý, trang frontend và test tự động kiểm tra nó.
 - **Backend**: `<thư mục>/<hàm>` trong `backend/app/`. Hàm nằm ở `service.py`, trừ khi ghi file khác.
 - **Frontend**: trang trong `frontend/pages/` (hoặc `index.html`), kèm file JS chính.
 - **Test**: tên hàm test trong `backend/tests/<file>.py`. Toàn bộ 79 test đạt (xem [source-and-build.md](source-and-build.md)).
+  Riêng Feature 12 (US12.1–12.5, US11.9, US14.7) còn có 15 ca kiểm thử giao diện TC-01 → TC-15 chạy trên trình duyệt,
+  kèm ảnh bằng chứng: [feature-12-danh-gia](../feature-12-danh-gia/README.md).
 - **Trạng thái**: ✅ đã làm và có test tự động; 🟡 đã làm, chưa có test tự động riêng (mới kiểm thử tay hoặc test gián tiếp).
 
 ## Tổng hợp

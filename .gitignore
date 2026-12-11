@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Node (Playwright cho test giao diện, cài bằng npm install --no-save)
+node_modules/
+
 # Python
 .venv/
 __pycache__/

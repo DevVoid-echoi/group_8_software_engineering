@@ -62,6 +62,7 @@ tạm `pytest_<thời gian>_<mã>`, dựng bảng từ `database/schema.sql`, ch
 | Dữ liệu mẫu | `test_seed.py` | 1 | Đạt |
 | **Backend** | | **79** | **79/79 đạt** (khoảng 1 phút với PostgreSQL 16 trên máy) |
 | Frontend: hợp đồng API bài đăng | `frontend/posts/tests/api-contract.test.mjs` | 20 kiểm tra | 20/20 đạt |
+| Frontend: giao diện Feature 12 trên trình duyệt (Playwright) | `frontend/tests/reviews.ui.mjs` | 15 ca | 15/15 đạt; cần backend, frontend và dữ liệu mẫu, xem [feature-12-danh-gia](../feature-12-danh-gia/README.md) |
 
 Môi trường chạy: Python 3.13, PostgreSQL 16, Node.js 22, Linux. Khi nối tới Supabase, test chạy lâu hơn do mỗi
 câu lệnh đi qua mạng.
