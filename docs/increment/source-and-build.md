@@ -3,8 +3,8 @@
 ## 1. Mã nguồn
 
 - Repo: <https://github.com/DevVoid-echoi/group_8_software_engineering>
-- Nhánh nộp: `main`, sau khi merge nhánh `feat/reviews` (Feature 12, đã chứa toàn bộ `main` tới PR #12).
-- Bản được kiểm tra trong tài liệu này: commit `7e6f392` (đầu nhánh `feat/reviews`) ngày 11/12/2026.
+- Nhánh nộp: `main`. Feature 12 (nhánh `feat/reviews`) đã merge ở PR #13.
+- Bản được kiểm tra trong tài liệu này: `main` tại commit `1a967d3` ngày 11/12/2026 (mã nguồn giống hệt commit `7e6f392`, đầu nhánh `feat/reviews`).
 
 | Thư mục | Nội dung | Ngôn ngữ |
 |---|---|---|
@@ -50,7 +50,7 @@ cd ../frontend && npm run test:posts    # Node.js 18+, không cần backend
 Test backend chạy trên database trong `backend/.env` nhưng **không đụng dữ liệu thật**: mỗi lần chạy tạo một schema
 tạm `pytest_<thời gian>_<mã>`, dựng bảng từ `database/schema.sql`, chạy xong thì xóa.
 
-## 4. Kết quả build và test (11/12/2026, commit `7e6f392`)
+## 4. Kết quả build và test (11/12/2026, `main` tại commit `1a967d3`)
 
 | Bộ test | File | Số ca | Kết quả |
 |---|---|---|---|

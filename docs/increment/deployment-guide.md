@@ -111,7 +111,7 @@ Danh sách tài khoản: [database-and-accounts.md](database-and-accounts.md#4-t
 | Kiểm tra | Kết quả đúng |
 |---|---|
 | Mở `http://localhost:3000/api/health` | `{"status":"ok","database":"ok"}` |
-| Mở `http://localhost:3000/docs` | Trang liệt kê các nhóm API: auth, users, categories, posts, requests, handovers, notifications, reviews, admin |
+| Mở `http://localhost:3000/docs` | Trang liệt kê các nhóm API: auth, users, categories, posts, requests, handovers, notifications, reviews, admin, health |
 | Mở `http://localhost:5500/pages/login.html`, đăng nhập `admin@gmail.com` / `matkhau123` | Vào trang chủ, thanh điều hướng có mục **Quản trị** |
 | Đăng nhập `a@gmail.com` | Trang chủ có 5 bài mẫu; mục **Bài đăng của tôi** có 2 bài |
 

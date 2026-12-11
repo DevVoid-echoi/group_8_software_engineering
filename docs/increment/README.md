@@ -1,7 +1,7 @@
 # Increment cuối: hồ sơ bàn giao
 
 Bộ tài liệu cho mục **11. Increment cuối** của checklist nhóm 8 (website trao tặng đồ cũ **Cho & Nhận**).
-Số liệu kiểm tra trên commit `7e6f392` (nhánh `feat/reviews`, đã chứa toàn bộ `main`) ngày 11/12/2026.
+Số liệu kiểm tra trên nhánh `main` sau khi merge Feature 12 (PR #13, commit `1a967d3`; mã nguồn giống hệt commit `7e6f392` của nhánh `feat/reviews`) ngày 11/12/2026.
 
 | Mục trong checklist | File | Tóm tắt |
 |---|---|---|
@@ -25,7 +25,9 @@ Số liệu kiểm tra trên commit `7e6f392` (nhánh `feat/reviews`, đã chứ
 
 ## Việc còn lại trước khi nộp
 
-1. Merge nhánh `feat/reviews` vào `main` (Feature 12). Các con số ở đây tính cả nhánh này.
-2. Chạy `database/migrations/sprint3_reviews.sql` trên Supabase của nhóm nếu chưa chạy.
-3. Nếu thầy yêu cầu link công khai: làm theo mục 8 của [deployment-guide.md](deployment-guide.md), rồi điền link vào [demo.md](demo.md) và checklist.
-4. Có thể viết thêm test cho US11.1–11.8 (thông báo) để ma trận truy vết đủ 52/52 US có test tự động.
+Đã xong: Feature 12 đã merge vào `main` (PR #13); Supabase của nhóm đã chạy đủ migration, kể cả
+`sprint3_reviews.sql` (đã có trigger `trg_reviews_rules`, kiểm tra ngày 11/12/2026).
+
+1. Merge pull request chứa bộ tài liệu này và `.github/workflows/ci.yml` vào `main`, kiểm tra CI chạy đạt ở tab **Actions**.
+2. Nếu thầy yêu cầu link công khai: làm theo mục 8 của [deployment-guide.md](deployment-guide.md), rồi điền link vào [demo.md](demo.md) và checklist.
+3. Có thể viết thêm test cho US11.1–11.8 (thông báo) để ma trận truy vết đủ 52/52 US có test tự động.
