@@ -1,13 +1,17 @@
 # group_8_software_engineering
 
-Web trao tặng đồ cũ, Sprint 1.
+Web trao tặng đồ cũ **Cho & Nhận** (Sprint 1–3): đăng và tìm đồ, xin nhận, xét duyệt, bàn giao, thông báo,
+đánh giá sau trao nhận và trang quản trị.
 
 | Thư mục | Nội dung | Hướng dẫn chi tiết |
 |---|---|---|
+| `apispec.md` | API spec của cả 3 sprint | [apispec.md](apispec.md) |
 | `frontend/` | HTML + CSS + JS thuần | [frontend/README.md](frontend/README.md) |
 | `backend/` | Python + FastAPI | [backend/README.md](backend/README.md) |
 | `database/` | Schema PostgreSQL + danh mục + migration | [database/README.md](database/README.md) |
 | `docs/` | Danh sách API và mã lỗi của sprint | [docs/api-sprint2.md](docs/api-sprint2.md), [docs/api-sprint3-reviews.md](docs/api-sprint3-reviews.md) (đánh giá) |
+| `docs/increment/` | Hồ sơ Increment cuối: ma trận truy vết, hướng dẫn triển khai, build, môi trường, DB + tài khoản, demo | [docs/increment/README.md](docs/increment/README.md) |
+| `.github/workflows/` | CI: chạy test backend và frontend mỗi lần push, mở pull request | [ci.yml](.github/workflows/ci.yml) |
 
 ## Chạy cả dự án
 
@@ -57,10 +61,18 @@ Cả hai script đều:
 
 Tài khoản mẫu: `a@gmail.com`, `b@gmail.com`, `c@gmail.com`, `admin@gmail.com`, mật khẩu chung `matkhau123`.
 
-### 3. Database còn trống hoặc vẫn ở Sprint 1?
+### 3. Database còn trống hoặc đang ở bản cũ?
 
-**DB đang chạy Sprint 1** (chưa có bảng `receive_requests`, `handovers`): chạy `database/migrations/sprint2.sql`
-trong Supabase SQL Editor, **không** chạy lại `init.sql` vì file đó xóa bảng cũ. Xem [database/README.md](database/README.md) mục 4.
+**DB đang chạy bản cũ**: chạy các migration còn thiếu theo thứ tự trong Supabase SQL Editor,
+**không** chạy lại `init.sql` vì file đó xóa bảng cũ. Mỗi file chạy lại nhiều lần vẫn an toàn.
+
+| DB đang ở | Chạy lần lượt trong `database/migrations/` |
+|---|---|
+| Sprint 1 (chưa có `receive_requests`, `handovers`) | `sprint2.sql` → `sprint3.sql` → `sprint3_reviews.sql` |
+| Sprint 2 (chưa có `users.status`, `reviews`) | `sprint3.sql` → `sprint3_reviews.sql` |
+| Sprint 3 chưa có luật đánh giá | `sprint3_reviews.sql` |
+
+Chi tiết: [database/README.md](database/README.md), [docs/increment/deployment-guide.md](docs/increment/deployment-guide.md#2-dựng-database).
 
 **DB trống**:
 
