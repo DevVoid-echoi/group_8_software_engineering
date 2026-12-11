@@ -10,7 +10,7 @@
 |---|---|---|
 | `frontend/` | 14 trang HTML (`index.html` + 13 trang trong `pages/`), JS chia theo `api/`, `components/`, `pages/`, `utils/` | HTML, CSS, JavaScript (ES modules) |
 | `backend/app/` | 9 nhóm chức năng: `auth`, `users`, `categories`, `posts`, `receive_requests`, `handovers`, `notifications`, `reviews`, `admin`; mỗi nhóm gồm `router.py` → `service.py` → `repository.py`, `schemas.py` | Python 3.11+ |
-| `backend/tests/` | 78 test tự động | Python, pytest |
+| `backend/tests/` | 79 test tự động | Python, pytest |
 | `backend/scripts/seed_demo.py` | Tạo dữ liệu mẫu | Python |
 | `database/` | `schema.sql`, `seed.sql`, `init.sql`, `migrations/` | SQL (PostgreSQL) |
 | `apispec.md`, `docs/` | API spec, danh sách mã lỗi, tài liệu bàn giao | Markdown |
@@ -50,17 +50,17 @@ cd ../frontend && npm run test:posts    # Node.js 18+, không cần backend
 Test backend chạy trên database trong `backend/.env` nhưng **không đụng dữ liệu thật**: mỗi lần chạy tạo một schema
 tạm `pytest_<thời gian>_<mã>`, dựng bảng từ `database/schema.sql`, chạy xong thì xóa.
 
-## 4. Kết quả build và test (11/12/2026, `main` tại commit `1a967d3`)
+## 4. Kết quả build và test (11/12/2026, `main` tại commit `1a967d3` cộng 1 test bổ sung cho US14.7)
 
 | Bộ test | File | Số ca | Kết quả |
 |---|---|---|---|
 | API Sprint 1 | `test_api.py` | 28 | Đạt |
 | API Sprint 2 | `test_sprint2.py` | 20 | Đạt |
-| Đánh giá (Feature 12) | `test_reviews.py` | 11 | Đạt |
+| Đánh giá (Feature 12) | `test_reviews.py` | 12 | Đạt |
 | Quản trị (Feature 14) | `test_admin.py` | 17 | Đạt |
 | Tài liệu mã lỗi | `test_docs.py` | 1 | Đạt |
 | Dữ liệu mẫu | `test_seed.py` | 1 | Đạt |
-| **Backend** | | **78** | **78/78 đạt** (khoảng 1 phút với PostgreSQL 16 trên máy) |
+| **Backend** | | **79** | **79/79 đạt** (khoảng 1 phút với PostgreSQL 16 trên máy) |
 | Frontend: hợp đồng API bài đăng | `frontend/posts/tests/api-contract.test.mjs` | 20 kiểm tra | 20/20 đạt |
 
 Môi trường chạy: Python 3.13, PostgreSQL 16, Node.js 22, Linux. Khi nối tới Supabase, test chạy lâu hơn do mỗi

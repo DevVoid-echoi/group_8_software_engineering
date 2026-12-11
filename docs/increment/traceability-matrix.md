@@ -6,7 +6,7 @@ hàm backend xử lý, trang frontend và test tự động kiểm tra nó.
 - **API**: bỏ tiền tố `/api`. 🔒 = cần đăng nhập, 👑 = chỉ admin.
 - **Backend**: `<thư mục>/<hàm>` trong `backend/app/`. Hàm nằm ở `service.py`, trừ khi ghi file khác.
 - **Frontend**: trang trong `frontend/pages/` (hoặc `index.html`), kèm file JS chính.
-- **Test**: tên hàm test trong `backend/tests/<file>.py`. Toàn bộ 78 test đạt (xem [source-and-build.md](source-and-build.md)).
+- **Test**: tên hàm test trong `backend/tests/<file>.py`. Toàn bộ 79 test đạt (xem [source-and-build.md](source-and-build.md)).
 - **Trạng thái**: ✅ đã làm và có test tự động; 🟡 đã làm, chưa có test tự động riêng (mới kiểm thử tay hoặc test gián tiếp).
 
 ## Tổng hợp
@@ -92,7 +92,7 @@ Frontend hiện ở chuông trên header của mọi trang (`js/components/heade
 | US14.4 | Ẩn, hiện lại bài | `PATCH /admin/posts/:id/hide`, `/unhide` 👑 | `admin/hide_post`, `unhide_post` | `admin-posts.html` | `test_admin`: `test_hide_and_unhide_post`, `test_hide_conflicts`, `test_long_reason_fits_notification_and_admin_does_not_notify_self`, `test_hide_while_requester_cancels_or_owner_accepts` | ✅ |
 | US14.5 | Thêm, đổi tên danh mục | `POST /admin/categories`, `PATCH /admin/categories/:id` 👑 | `admin/create_category`, `rename_category` | `admin-categories.html` | `test_admin`: `test_categories`, `test_same_category_twice_at_once` | ✅ |
 | US14.6 | Xem đánh giá để kiểm duyệt | `GET /admin/reviews` 👑 | `admin/list_reviews` | `admin-reviews.html` | `test_admin`: `test_reviews` | ✅ |
-| US14.7 | Ẩn, hiện lại đánh giá | `PATCH /admin/reviews/:id/hide`, `/unhide` 👑 | `admin/hide_review`, `unhide_review`; điểm công khai lọc ở `reviews/repository.py` | `admin-reviews.html` | `test_admin`: `test_reviews` (ẩn, hiện lại); `test_reviews`: `test_my_reviews_include_hidden_ones` (người viết vẫn thấy). Việc loại khỏi hồ sơ công khai và điểm trung bình mới kiểm tra tay (11/12/2026), chưa có test trong repo | ✅ |
+| US14.7 | Ẩn, hiện lại đánh giá | `PATCH /admin/reviews/:id/hide`, `/unhide` 👑 | `admin/hide_review`, `unhide_review`; điểm công khai lọc ở `reviews/repository.py` | `admin-reviews.html` | `test_admin`: `test_reviews` (ẩn, hiện lại); `test_reviews`: `test_my_reviews_include_hidden_ones` (người viết vẫn thấy), `test_admin_hide_and_unhide_recomputes_public_rating` (ẩn qua API admin thì bỏ khỏi hồ sơ công khai và điểm trung bình, hiện lại thì tính lại) | ✅ |
 
 ## Ngoài user story
 
