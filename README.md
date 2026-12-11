@@ -8,6 +8,7 @@ Web trao tặng đồ cũ, Sprint 1.
 | `backend/` | Python + FastAPI | [backend/README.md](backend/README.md) |
 | `database/` | Schema PostgreSQL + danh mục + migration | [database/README.md](database/README.md) |
 | `docs/` | Danh sách API và mã lỗi của sprint | [docs/api-sprint2.md](docs/api-sprint2.md), [docs/api-sprint3-reviews.md](docs/api-sprint3-reviews.md) (đánh giá) |
+| `docs/increment/` | Hồ sơ Increment cuối: ma trận truy vết, hướng dẫn triển khai, build, môi trường, DB + tài khoản, demo | [docs/increment/README.md](docs/increment/README.md) |
 
 ## Chạy cả dự án
 
