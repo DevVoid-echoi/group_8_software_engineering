@@ -15,7 +15,6 @@ Trình duyệt ──HTTP──▶ Frontend tĩnh (:5500)
 | Phát triển và demo (máy từng thành viên) | `python -m http.server 5500` hoặc VS Code Live Server, `http://localhost:5500` | Uvicorn `--reload`, `http://localhost:3000` | Supabase chung của nhóm | Lập trình, chạy thử, demo trên lớp |
 | Kiểm thử tự động trên máy | Không cần | FastAPI `TestClient`, không mở cổng | Schema tạm `pytest_…` trong database của `.env`, tự xóa sau khi chạy | `pytest` trước khi mở pull request |
 | CI (GitHub Actions) | Node.js 20 chạy test hợp đồng API | Python 3.13 trên `ubuntu-latest` | PostgreSQL 16 tạm, mất khi job kết thúc | Kiểm tra mỗi lần push và pull request |
-| Công khai trên Internet | Chưa có | Chưa có | | Xem mục 8 của [deployment-guide.md](deployment-guide.md) |
 
 ## 2. Yêu cầu phần mềm
 
