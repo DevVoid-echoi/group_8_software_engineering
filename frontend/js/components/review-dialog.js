@@ -1,5 +1,6 @@
 // Hộp thoại chấm sao và viết nhận xét cho một lượt trao nhận (US12.1, US12.2).
 import { createReview } from '../api/reviews.api.js';
+import { refreshPendingReviewCount } from './header.js';
 import { el, button, handledAuthError } from '../utils/ui.js';
 
 const STAR_LABELS = { 1: 'Rất tệ', 2: 'Chưa tốt', 3: 'Bình thường', 4: 'Tốt', 5: 'Rất tốt' };
@@ -54,6 +55,7 @@ export function openReviewDialog({ item, onDone }) {
         comment: comment.value.trim() || null,
       });
       dialog.close();
+      refreshPendingReviewCount();  // lượt vừa đánh giá rời danh sách chờ: giảm số trên menu
       onDone?.(review);
     } catch (err) {
       if (handledAuthError(err)) return;
