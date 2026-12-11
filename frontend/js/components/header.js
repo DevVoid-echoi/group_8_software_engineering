@@ -1,6 +1,6 @@
 // Thanh điều hướng dùng chung. Mỗi trang đặt <header id="site-header"></header>
 // rồi gọi renderHeader(). Header đổi theo trạng thái đăng nhập.
-import { ROUTES } from '../config.js';
+import { ROUTES, userProfileUrl } from '../config.js';
 import { isLoggedIn, getCurrentUser } from '../utils/storage.js';
 import { logout } from '../utils/auth-guard.js';
 import {
@@ -9,6 +9,7 @@ import {
   markNotificationRead,
   markAllNotificationsRead,
 } from '../api/notifications.js';
+import { listPendingReviews } from '../api/reviews.api.js';
 
 let pollTimer = null;
 
@@ -39,9 +40,12 @@ function getTargetUrl(notif) {
       return ROUTES.myRequests;
     case 'handover_completed':
     case 'handover_cancelled':
-      return ROUTES.history;
-    case 'review_received':
-      return ROUTES.profile;
+      return `${ROUTES.history}#cho-danh-gia`;  // US11.7: mở thẳng mục chờ đánh giá
+    case 'review_received': {
+      // US11.9: mở trang cá nhân công khai của chính mình, nơi đánh giá vừa nhận đứng đầu danh sách.
+      const me = getCurrentUser();
+      return me?.id ? userProfileUrl(me.id) : ROUTES.profile;
+    }
     case 'post_restored':
       return notif.postId ? `${ROUTES.home}#post=${notif.postId}` : ROUTES.myPosts;
     case 'post_hidden':
@@ -208,7 +212,21 @@ function activityNav(here) {
   for (const [href, label] of links) {
     const link = el('a', { href }, label);
     if (here === href || (href === ROUTES.adminUsers && /\/admin-[a-z]+\.html$/.test(here))) link.setAttribute('aria-current', 'page');
+    if (href === ROUTES.history) addPendingReviewCount(link);
     bar.append(link);
   }
   return bar;
+}
+
+/** Số lượt chờ đánh giá cạnh "Lịch sử trao nhận" (US12.5), để người dùng biết còn lượt cần đánh giá. */
+async function addPendingReviewCount(link) {
+  try {
+    const { pagination } = await listPendingReviews({ page: 1, limit: 1 });
+    if (!pagination.total) return;
+    const count = el('span', { class: 'nav-count', 'aria-label': `${pagination.total} lượt chờ đánh giá`,
+      title: `${pagination.total} lượt chờ đánh giá` }, String(pagination.total));
+    link.append(count);
+  } catch {
+    // Không hiện số thì menu vẫn dùng được; lỗi đăng nhập do các phần khác của trang xử lý.
+  }
 }

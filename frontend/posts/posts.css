@@ -140,6 +140,7 @@ dialog::backdrop{background:#17271ec2;backdrop-filter:blur(5px)}
 .owner-avatar{width:37px;height:37px;border-radius:50%;background:#e9efdf;color:#6d8357;display:grid;place-items:center;font-size:13px;font-weight:600;flex:none}
 .owner-info p{margin:0;font-size:12px;font-weight:600}
 .owner-info small{font-size:9px;color:#a0a88f}
+.owner-profile-link{display:inline-block;margin-top:2px;font-size:11px;color:#6d8357;text-decoration:underline;text-underline-offset:2px}
 .detail-actions{display:flex;gap:10px;margin-top:24px}
 .detail-actions .btn{flex:1;font-size:12px}
 .detail-footnote{font-size:11px;color:#929d87;padding:12px 0 0;line-height:1.7}

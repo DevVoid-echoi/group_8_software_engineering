@@ -4,6 +4,7 @@ import { requireAuth } from '../utils/auth-guard.js';
 import { getMe } from '../api/auth.api.js';
 import { getPost } from '../../posts/posts.api.js';
 import { getPostHandover, getHandoverContact, updateHandover, completeHandover, cancelHandover } from '../api/handovers.api.js';
+import { handoverReviewPanel } from '../components/handover-review.js';
 import { ROUTES } from '../config.js';
 import { el, button, badge, facts, formatDateTime, notice, stateBox, confirmDialog, handledAuthError } from '../utils/ui.js';
 import { clearErrors, showErrors, focusFirstError, setFormAlert, setLoading } from '../utils/form.js';
@@ -88,6 +89,8 @@ function render({ handover, post, contact, contactError, isOwner }) {
     sections.push(contactPanel(handover, contact, contactError, isOwner));
     if (isOwner) sections.push(editPanel(handover, contact));
     sections.push(resultPanel(handover, isOwner));
+  } else {
+    sections.push(handoverReviewPanel(handover.id));  // lượt đã xong: đánh giá đối phương ngay tại đây
   }
   root.replaceChildren(...sections);
 }
@@ -191,7 +194,8 @@ function resultPanel(handover, isOwner) {
       root.replaceChildren(stateBox('Lượt bàn giao đã hủy',
         isOwner ? 'Bạn có thể xét tiếp các yêu cầu đang chờ.' : 'Bạn có thể xem lại trong Yêu cầu đã gửi.',
         isOwner ? el('a', { class: 'btn btn-primary', href: `${ROUTES.postRequests}?postId=${postId}` }, 'Xét các yêu cầu còn chờ') : myRequestsLink(),
-        el('a', { class: 'btn btn-ghost', href: ROUTES.home }, 'Về danh sách đồ')));
+        el('a', { class: 'btn btn-ghost', href: ROUTES.home }, 'Về danh sách đồ')),
+        handoverReviewPanel(handover.id));  // lượt đã hủy cũng được đánh giá (doc 8.22)
     }),
   });
 

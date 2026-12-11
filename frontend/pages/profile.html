@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/auth.css">
   <link rel="stylesheet" href="../css/flow.css">
+  <link rel="stylesheet" href="../css/reviews.css">
   <script type="module" src="../js/pages/profile.js"></script>
 </head>
 <body>
@@ -37,6 +38,7 @@
 
       <div class="profile-actions">
         <button type="button" id="edit-btn" class="btn btn-primary">Sửa hồ sơ</button>
+        <a id="public-profile-link" class="btn btn-ghost" href="#">Đánh giá bạn nhận được</a>
         <button type="button" id="logout-btn" class="btn btn-danger">Đăng xuất</button>
       </div>
 
@@ -76,6 +78,8 @@
       </div>
       <div id="my-posts"></div>
     </section>
+
+    <section id="sent-reviews" class="profile-reviews" aria-labelledby="sent-reviews-title"></section>
   </main>
 </body>
 </html>

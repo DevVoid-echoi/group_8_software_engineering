@@ -1,0 +1,70 @@
+/* Đánh giá người cho, người nhận (Feature 12): mục chờ đánh giá và hộp thoại chấm sao. */
+
+.review-section { margin-bottom: 2.5rem; scroll-margin-top: 5rem; }
+.section-head { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
+.section-head h2 { font-size: 1.25rem; margin: 0; }
+.count-badge { min-width: 1.6rem; padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--color-primary); color: #fff;
+  font-size: 0.8rem; font-weight: 700; text-align: center; }
+.badge-cancelled { background: var(--color-danger-soft); color: var(--color-danger); }
+.section-title { font-size: 1.25rem; margin: 0 0 1rem; }
+.section-link { margin-left: auto; padding: 0.35rem 0.85rem; font-size: 0.9rem; }
+.muted-badge { background: #eef0ee; color: #5c665f; }
+.profile-reviews { margin-top: 2rem; }
+
+/* Hồ sơ công khai (pages/user.html) */
+.public-profile { margin-bottom: 2rem; }
+.public-head { display: flex; align-items: center; gap: 1rem; }
+.public-head h1 { font-size: 1.5rem; margin: 0 0 0.25rem; overflow-wrap: anywhere; }
+.public-head p { margin: 0; }
+.public-head .hint { font-size: 0.85rem; color: var(--color-muted); margin-top: 0.35rem; }
+.public-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+.stat { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.85rem 0.5rem;
+  border: 1px solid var(--color-border); border-radius: 12px; text-align: center; }
+.stat strong { font-size: 1.6rem; line-height: 1.1; }
+.stat span { font-size: 0.85rem; color: var(--color-muted); }
+.rating-bars { display: grid; gap: 0.4rem; }
+.rating-bar { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) 2rem; align-items: center; gap: 0.6rem; font-size: 0.85rem; }
+.rating-bar .bar { height: 0.55rem; border-radius: 999px; background: #eef0ee; overflow: hidden; }
+.rating-bar .bar-fill { display: block; height: 100%; background: #f2a93b; border-radius: 999px; }
+.review-filters { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
+.review-filters select { padding: 0.35rem 0.6rem; border: 1px solid var(--color-border); border-radius: var(--radius); font: inherit;
+  background: var(--color-surface); }
+.person-link { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-border);
+  text-underline-offset: 3px; }
+.person-link:hover { color: var(--color-primary-dark); text-decoration-color: currentColor; }
+@media (max-width: 520px) { .public-stats { grid-template-columns: 1fr; } }
+
+/* Thẻ đánh giá (chỉ đọc) */
+.review-who { margin: 0 0 0.35rem; color: var(--color-muted); font-size: 0.92rem; overflow-wrap: anywhere; }
+.review-rating { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.5rem; font-size: 0.85rem; }
+.review-comment { margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.review-card .hint { font-size: 0.85rem; color: var(--color-muted); margin: 0.5rem 0 0; }
+.review-card.is-hidden { border-style: dashed; }
+.stars { font-size: 1.1rem; letter-spacing: 0.05rem; line-height: 1; }
+.stars-on { color: #f2a93b; }
+.stars-off { color: #d5d9d6; }
+
+/* Hộp thoại */
+.review-dialog { width: min(480px, 100% - 2rem); }
+.review-dialog .muted { margin: 0 0 1rem; overflow-wrap: anywhere; }
+.review-dialog .field { margin-bottom: 1rem; }
+.review-dialog .field-label, .review-dialog label[for="review-comment"] { display: block; font-weight: 600; margin-bottom: 0.4rem; }
+.review-dialog textarea { width: 100%; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius);
+  font: inherit; resize: vertical; }
+.review-dialog .char-count { display: block; text-align: right; font-size: 0.8rem; color: var(--color-muted); margin-top: 0.25rem; }
+.review-dialog .hint { font-size: 0.85rem; color: var(--color-muted); margin: 0 0 0.5rem; }
+.review-dialog .field-error { color: var(--color-danger); font-size: 0.85rem; margin: 0.35rem 0 0; }
+.review-dialog .form-alert { margin: 0.5rem 0 0; }
+
+/* Chọn sao: radio xếp ngược (5 → 1) để CSS tô sáng ngôi sao đang chọn và các ngôi sao bên trái nó. */
+.star-input { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 0.15rem; }
+.star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-input label { font-size: 2rem; line-height: 1; color: #d5d9d6; cursor: pointer; transition: color 0.1s, transform 0.1s; }
+.star-input label:hover, .star-input label:hover ~ label,
+.star-input input:checked ~ label { color: #f2a93b; }
+.star-input input:focus-visible + label { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+.star-input label:active { transform: scale(0.92); }
+.star-caption { display: block; font-size: 0.9rem; color: var(--color-muted); margin-top: 0.25rem; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

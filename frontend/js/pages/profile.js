@@ -4,8 +4,10 @@ import { getMe } from '../api/auth.api.js';
 import { renderHeader } from '../components/header.js';
 import { myPostsList } from '../components/my-posts-list.js';
 import { profileEditor } from '../components/profile-editor.js';
+import { renderSentReviews } from '../components/sent-reviews.js';
 import { requireAuth, redirectToLoginExpired, logout } from '../utils/auth-guard.js';
 import { saveUser } from '../utils/storage.js';
+import { userProfileUrl } from '../config.js';
 
 const ROLE_LABELS = { user: 'Người dùng', admin: 'Quản trị viên' };
 
@@ -16,6 +18,7 @@ async function init() {
   document.getElementById('logout-btn').addEventListener('click', logout);
   // Tải độc lập: lỗi ở danh sách bài không che thông tin cá nhân và ngược lại.
   myPostsList(document.getElementById('my-posts'), { headingTag: 'h3' });
+  renderSentReviews(document.getElementById('sent-reviews'));  // US12.4
 
   const status = document.getElementById('profile-status');
   const card = document.getElementById('profile-card');
@@ -23,6 +26,8 @@ async function init() {
   try {
     const { user } = await getMe();
     show(user);
+    // Thông báo review_received mở trang này (US11.9): dẫn tiếp sang điểm và đánh giá mình nhận được.
+    document.getElementById('public-profile-link').href = userProfileUrl(user.id);
     setupEditor(user);
     status.hidden = true;
     card.hidden = false;

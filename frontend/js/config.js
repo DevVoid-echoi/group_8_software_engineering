@@ -21,8 +21,12 @@ export const ROUTES = {
   postRequests: page('pages/post-requests.html'),
   handover: page('pages/handover.html'),
   history: page('pages/history.html'),
+  userProfile: page('pages/user.html'),  // hồ sơ công khai: ?id=<mã người dùng>
   adminUsers: page('pages/admin-users.html'),
   adminPosts: page('pages/admin-posts.html'),
   adminCategories: page('pages/admin-categories.html'),
   adminReviews: page('pages/admin-reviews.html'),
 };
+
+/** Link tới hồ sơ công khai của một người (US12.3). */
+export const userProfileUrl = (userId) => `${ROUTES.userProfile}?id=${encodeURIComponent(userId)}`;

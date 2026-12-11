@@ -22,6 +22,7 @@ from app.handovers.router import router as handovers_router
 from app.notifications.router import router as notifications_router
 from app.posts.router import router as posts_router
 from app.receive_requests.router import router as requests_router
+from app.reviews.router import router as reviews_router
 from app.users.router import router as users_router
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s:     [%(name)s] %(message)s")
@@ -54,6 +55,8 @@ app.include_router(requests_router)
 app.include_router(handovers_router)
 app.include_router(notifications_router)
 app.include_router(admin_router)
+# Gắn sau users_router: GET /api/users/me phải được khớp trước GET /api/users/{user_id}.
+app.include_router(reviews_router)
 
 
 @app.get("/api/health", tags=["health"])

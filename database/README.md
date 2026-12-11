@@ -62,6 +62,18 @@ Chạy `migrations/sprint3.sql` theo cách tương tự, **trước khi** chạy
 File thêm cột khóa tài khoản (`users`), cột ẩn bài (`posts`), bảng `reviews` và `notifications`.
 DB đã chạy bản cũ của file này (chỉ có `notifications`) vẫn phải chạy lại.
 
+Sau đó chạy tiếp `migrations/sprint3_reviews.sql` (luật đánh giá, Feature 12). File chỉ thêm hàm `check_review_rules()`
+và trigger `trg_reviews_rules` trên bảng `reviews`, không đổi dữ liệu, chạy lại nhiều lần vẫn an toàn.
+
+| Trigger `trg_reviews_rules` chặn | Câu báo lỗi (mã 23514) |
+|---|---|
+| Đánh giá lượt bàn giao còn `pending` | Chỉ đánh giá được khi bàn giao đã hoàn thành hoặc đã hủy |
+| Người viết / người được đánh giá không phải người cho và người nhận của lượt đó | Chỉ người cho và người nhận của lượt bàn giao được đánh giá nhau |
+| Sửa số sao, nhận xét, người viết, người được đánh giá của đánh giá đã gửi (admin vẫn ẩn/hiện được) | Đánh giá đã gửi không sửa được |
+
+Cùng với `uq_reviews_handover_reviewer` (mỗi người đánh giá một lượt một lần), `chk_reviews_rating` (1–5 sao)
+và `chk_reviews_not_self` (không tự đánh giá), luật đánh giá được giữ ở cả backend lẫn DB như các bảng Sprint 2.
+
 ## 5. Các ràng buộc Sprint 2 trong DB
 
 Backend kiểm tra trước để trả lỗi rõ ràng, DB chặn thêm một lớp kể cả khi hai request tới cùng lúc:

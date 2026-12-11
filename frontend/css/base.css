@@ -72,6 +72,9 @@ h1 { font-size: 1.6rem; margin: 0 0 0.25rem; }
 .activity-nav { display: flex; flex-wrap: wrap; gap: 0.15rem 0.35rem; padding-block: 0.15rem 0.5rem; }
 .activity-nav a { white-space: nowrap; text-decoration: none; font-size: 0.9rem; font-weight: 500; color: var(--color-muted); padding: 0.35rem 0.75rem; border-radius: var(--radius); }
 .activity-nav a:hover, .activity-nav a[aria-current="page"] { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+/* Số lượt chờ đánh giá cạnh "Lịch sử trao nhận" (Feature 12) */
+.activity-nav .nav-count { display: inline-block; min-width: 1.3rem; margin-left: 0.3rem; padding: 0 0.35rem; border-radius: 999px;
+  background: #f2a93b; color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.3rem; text-align: center; }
 
 /* Buttons */
 .btn {

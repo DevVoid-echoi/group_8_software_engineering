@@ -4,6 +4,7 @@ import { requireAuth } from '../utils/auth-guard.js';
 import { getPost } from '../../posts/posts.api.js';
 import { listPostRequests, acceptRequest, rejectRequest } from '../api/requests.api.js';
 import { ROUTES } from '../config.js';
+import { personLink } from '../components/review-card.js';
 import { pagedList } from '../utils/paged-list.js';
 import { el, button, badge, facts, formatDateTime, notice, stateBox, confirmDialog } from '../utils/ui.js';
 import { REQUEST_STATUS, POST_STATUS, RECEIVE_METHODS, CANCELLED_BY } from '../utils/labels.js';
@@ -97,7 +98,8 @@ function reject(item) {
 
 function renderRequest(item) {
   const body = el('div', { class: 'item-body' },
-    el('div', { class: 'item-head' }, el('h2', {}, item.requester.fullName), badge(REQUEST_STATUS, item.status)),
+    // Bấm tên người xin để xem hồ sơ và đánh giá trước khi chọn (US12.3).
+    el('div', { class: 'item-head' }, el('h2', {}, personLink(item.requester)), badge(REQUEST_STATUS, item.status)),
     facts([
       ['Lời nhắn', item.message || 'Không có'],
       ['Hình thức nhận', RECEIVE_METHODS[item.receiveMethod]],

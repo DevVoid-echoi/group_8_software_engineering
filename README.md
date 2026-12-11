@@ -7,7 +7,7 @@ Web trao tặng đồ cũ, Sprint 1.
 | `frontend/` | HTML + CSS + JS thuần | [frontend/README.md](frontend/README.md) |
 | `backend/` | Python + FastAPI | [backend/README.md](backend/README.md) |
 | `database/` | Schema PostgreSQL + danh mục + migration | [database/README.md](database/README.md) |
-| `docs/` | Danh sách API và mã lỗi của sprint | [docs/api-sprint2.md](docs/api-sprint2.md) |
+| `docs/` | Danh sách API và mã lỗi của sprint | [docs/api-sprint2.md](docs/api-sprint2.md), [docs/api-sprint3-reviews.md](docs/api-sprint3-reviews.md) (đánh giá) |
 
 ## Chạy cả dự án
 

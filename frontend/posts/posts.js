@@ -1,7 +1,7 @@
 import { renderHeader } from '../js/components/header.js';
 import { getMe } from '../js/api/auth.api.js';
 import { getToken, saveUser, clearAuth } from '../js/utils/storage.js';
-import { ROUTES } from '../js/config.js';
+import { ROUTES, userProfileUrl } from '../js/config.js';
 import { clearErrors, clearFieldError, focusFirstError, getFormValues, setFieldError, setFormAlert, setLoading, showErrors } from '../js/utils/form.js';
 import { getCategories, listPosts, getPost, createPost, updatePost, deletePost } from './posts.api.js';
 import { CONDITION_LABELS, STATUS_LABELS, createPayload, patchPayload, isHttpUrl, validatePost } from './validators.js';
@@ -304,6 +304,12 @@ function renderDetail(post, message) {
   const initials = ownerName.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toLocaleUpperCase('vi-VN');
   const ownerCopy = element('div');
   ownerCopy.append(element('small', '', 'ĐƯỢC CHIA SẺ BỞI'), element('p', '', ownerName));
+  // Hồ sơ công khai cần đăng nhập (US12.3), nên chỉ hiện link khi đã đăng nhập.
+  if (getToken() && post.owner?.id) {
+    const profile = element('a', 'owner-profile-link', 'Xem hồ sơ và đánh giá');
+    profile.href = userProfileUrl(post.owner.id);
+    ownerCopy.append(profile);
+  }
   owner.append(element('span', 'owner-avatar', initials), ownerCopy);
   copy.append(facts, owner);
   // The list API intentionally has no owner. Permissions use detail + verified /users/me.
