@@ -209,6 +209,52 @@ def test_my_reviews_include_hidden_ones(client, make_user, post_payload, db):
     assert rating["count"] == 0 and rating["average"] is None
 
 
+# ---------- US14.7 nối với US12.3: admin ẩn / hiện lại đánh giá qua API thật ----------
+
+def test_admin_hide_and_unhide_recomputes_public_rating(client, make_user, post_payload):
+    # Một người cho trao 2 món cho 2 người nhận khác nhau; cả 2 người nhận đánh giá qua API gửi đánh giá.
+    good = trade(client, make_user, post_payload)
+    giver, gh = good["giver"], good["gh"]
+    rude, rude_h = make_user(full_name="Người Nhận Hai")
+    post2 = new_post(client, gh, {**post_payload, "title": "Nồi cơm điện test"})
+    req2 = send_request(client, rude_h, post2["id"]).json()["request"]
+    h2 = client.patch(f"/api/requests/{req2['id']}/accept", headers=gh).json()["handover"]
+    assert client.patch(f"/api/handovers/{h2['id']}/complete", headers=gh).status_code == 200
+
+    kept = review(client, good["rh"], good["handover"]["id"], {"rating": 5}).json()["review"]
+    bad = review(client, rude_h, h2["id"], {"rating": 1, "comment": "Lời lẽ xúc phạm"}).json()["review"]
+    _, ah = make_user(role="admin", full_name="Quản Trị")
+
+    profile_url = f"/api/users/{giver['id']}"
+    both = {"average": 3.0, "count": 2, "distribution": {"1": 1, "2": 0, "3": 0, "4": 0, "5": 1}}
+    only_kept = {"average": 5.0, "count": 1, "distribution": {"1": 0, "2": 0, "3": 0, "4": 0, "5": 1}}
+
+    def public_rating(headers):
+        return client.get(profile_url, headers=headers).json()["user"]["rating"]
+
+    assert public_rating(good["rh"]) == both
+    assert ids(client.get(f"{profile_url}/reviews", headers=good["rh"])) == [bad["id"], kept["id"]]
+
+    hidden = client.patch(f"/api/admin/reviews/{bad['id']}/hide", json={"reason": "Vi phạm quy định"}, headers=ah)
+    assert hidden.status_code == 200 and hidden.json()["review"]["isHidden"] is True
+
+    # Ẩn rồi: không hiện ở hồ sơ công khai, không tính điểm, với cả người xem khác lẫn chính người được đánh giá.
+    for viewer in (good["rh"], gh):
+        assert public_rating(viewer) == only_kept
+        assert ids(client.get(f"{profile_url}/reviews", headers=viewer)) == [kept["id"]]
+    assert ids(client.get(f"{profile_url}/reviews", params={"rating": 1}, headers=gh)) == []
+    # Người viết vẫn thấy đánh giá của mình (bị ẩn) và lượt đó không quay lại mục chờ đánh giá.
+    mine = client.get("/api/users/me/reviews", headers=rude_h).json()["data"]
+    assert [(r["id"], r["isHidden"]) for r in mine] == [(bad["id"], True)]
+    pending = client.get("/api/users/me/reviews/pending", headers=rude_h).json()["data"]
+    assert h2["id"] not in [p["handoverId"] for p in pending]
+
+    # Hiện lại: điểm và danh sách trở về như trước khi ẩn.
+    assert client.patch(f"/api/admin/reviews/{bad['id']}/unhide", headers=ah).status_code == 200
+    assert public_rating(gh) == both
+    assert ids(client.get(f"{profile_url}/reviews", headers=gh)) == [bad["id"], kept["id"]]
+
+
 # ---------- US12.3: hồ sơ công khai và đánh giá nhận được ----------
 
 def test_public_profile_and_received_reviews(client, make_user, post_payload):
