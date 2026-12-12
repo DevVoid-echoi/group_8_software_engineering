@@ -1,0 +1,1224 @@
+Chạy lúc 12/12/2026 21:31:11 +0700 trên schema tạm system_1797085871_989b97 (đã xóa sau khi chạy)
+
+[CMN-01] Đạt (261 ms) Kiểm tra server và kết nối database
+    GET /api/health -> 200
+[CMN-02] Đạt (4 ms) Gọi đường dẫn không tồn tại
+    GET /api/khong-ton-tai -> 404
+[CMN-03] Đạt (2 ms) Gọi sai phương thức HTTP
+    DELETE /api/categories -> 405
+[CMN-04] Đạt (3 ms) Gửi body không phải JSON hợp lệ
+    POST /api/auth/login -> 400
+[CMN-05] Đạt (118 ms) Lỗi dữ liệu có đúng format { message, errors }
+    POST /api/auth/register -> 400
+[CMN-06] Đạt (119 ms) Mã không phải số trong đường dẫn
+    GET /api/posts/abc -> 404
+[AUTH-01] Đạt (584 ms) Đăng ký thành công
+    POST /api/auth/register -> 201
+[AUTH-02] Đạt (1189 ms) Đăng ký trùng email (khác hoa thường)
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 409
+[AUTH-03] Đạt (117 ms) Đăng ký thiếu trường bắt buộc
+    POST /api/auth/register -> 400
+[AUTH-04] Đạt (119 ms) Mật khẩu ngắn hơn 8 ký tự
+    POST /api/auth/register -> 400
+[AUTH-05] Đạt (117 ms) Mật khẩu dài quá 72 byte (giới hạn bcrypt)
+    POST /api/auth/register -> 400
+[AUTH-06] Đạt (118 ms) Email sai định dạng và số điện thoại sai
+    POST /api/auth/register -> 400
+[AUTH-07] Đạt (118 ms) Họ tên chỉ có 1 ký tự
+    POST /api/auth/register -> 400
+[AUTH-08] Đạt (1869 ms) Đăng nhập thành công
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/login -> 200
+    GET /api/users/me -> 200
+[AUTH-09] Đạt (1764 ms) Đăng nhập sai mật khẩu
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/login -> 401
+[AUTH-10] Đạt (568 ms) Đăng nhập email chưa đăng ký
+    POST /api/auth/login -> 401
+[AUTH-11] Đạt (118 ms) Đăng nhập thiếu trường
+    POST /api/auth/login -> 400
+[AUTH-12] Đạt (124 ms) Xem tài khoản khi chưa đăng nhập
+    GET /api/users/me -> 401
+[AUTH-13] Đạt (116 ms) Token sai hoặc bị sửa
+    GET /api/users/me -> 401
+[AUTH-14] Đạt (1361 ms) Mật khẩu lưu dạng băm bcrypt
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+[CAT-01] Đạt (236 ms) Lấy danh sách danh mục
+    GET /api/categories -> 200
+[POST-01] Đạt (1793 ms) Đăng bài thành công
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+[POST-02] Đạt (122 ms) Đăng bài khi chưa đăng nhập
+    POST /api/posts -> 401
+[POST-03] Đạt (1433 ms) Tên món đồ ngắn hơn 5 ký tự
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 400
+[POST-04] Đạt (1743 ms) Danh mục không tồn tại
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 400
+[POST-05] Đạt (1477 ms) Link ảnh không phải http/https
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 400
+[POST-06] Đạt (1446 ms) Tình trạng món đồ ngoài danh sách
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 400
+[POST-07] Đạt (3336 ms) Xem danh sách bài có phân trang
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts -> 201
+    POST /api/posts -> 201
+    GET /api/posts -> 200
+[POST-08] Đạt (246 ms) Tham số phân trang sai
+    GET /api/posts -> 400
+    GET /api/posts -> 400
+[POST-09] Đạt (2584 ms) Xem chi tiết bài đăng
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts/5 -> 200
+[POST-10] Đạt (304 ms) Xem chi tiết bài không tồn tại
+    GET /api/posts/999999 -> 404
+[POST-11] Đạt (2228 ms) Tìm theo từ khóa, không phân biệt hoa thường
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts -> 200
+[POST-12] Đạt (2206 ms) Lọc theo danh mục
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts -> 200
+[POST-13] Đạt (2266 ms) Lọc theo khu vực
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts -> 200
+[POST-14] Đạt (6345 ms) Lọc theo trạng thái và giá trị trạng thái sai
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/9/requests -> 201
+    PATCH /api/requests/1/accept -> 200
+    GET /api/posts -> 200
+    GET /api/posts -> 400
+[POST-15] Đạt (703 ms) Từ khóa chứa ký tự SQL đặc biệt
+    GET /api/posts -> 200
+    GET /api/posts -> 200
+[POST-16] Đạt (2400 ms) Chủ bài sửa bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/posts/10 -> 200
+[POST-17] Đạt (3715 ms) Người khác sửa bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/posts/11 -> 403
+[POST-18] Đạt (2247 ms) Sửa bài với giá trị null hoặc rỗng
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/posts/12 -> 400
+    PATCH /api/posts/12 -> 400
+[POST-19] Đạt (2168 ms) Không cho đổi trạng thái bài bằng tay
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/posts/13 -> 409
+[POST-20] Đạt (2944 ms) Xóa bài chưa có yêu cầu
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    DELETE /api/posts/14 -> 204
+    GET /api/posts/14 -> 404
+[POST-21] Đạt (5033 ms) Xóa bài đang có yêu cầu chờ duyệt
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/15/requests -> 201
+    DELETE /api/posts/15 -> 409
+[POST-22] Đạt (6446 ms) Xóa bài đang giữ cho người nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/16/requests -> 201
+    PATCH /api/requests/3/accept -> 200
+    DELETE /api/posts/16 -> 409
+[POST-23] Đạt (8110 ms) Xóa bài đã trao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/17/requests -> 201
+    PATCH /api/requests/4/accept -> 200
+    PATCH /api/handovers/3/complete -> 200
+    DELETE /api/posts/17 -> 409
+[POST-24] Đạt (3673 ms) Người khác xóa bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    DELETE /api/posts/18 -> 403
+[POST-25] Đạt (6649 ms) Xóa bài có yêu cầu đã xử lý xong là xóa mềm
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/19/requests -> 201
+    PATCH /api/requests/5/reject -> 200
+    DELETE /api/posts/19 -> 204
+[POST-26] Đạt (2003 ms) Nội dung có thẻ HTML được lưu nguyên dạng chữ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts/20 -> 200
+[PRO-01] Đạt (1443 ms) Xem hồ sơ cá nhân
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/users/me -> 200
+[PRO-02] Đạt (1588 ms) Cập nhật một phần thông tin
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/users/me -> 200
+[PRO-03] Đạt (1574 ms) Xóa số điện thoại bằng chuỗi rỗng
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/users/me -> 200
+[PRO-04] Đạt (1695 ms) Cập nhật dữ liệu sai
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/users/me -> 400
+    PATCH /api/users/me -> 400
+[PRO-05] Đạt (2784 ms) Đổi sang email người khác đang dùng
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/users/me -> 409
+[PRO-06] Đạt (2755 ms) Đổi email rồi đăng nhập bằng email mới
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/users/me -> 200
+    POST /api/auth/login -> 401
+    POST /api/auth/login -> 200
+[PRO-07] Đạt (9377 ms) Xem bài đăng của mình, có lọc trạng thái
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/22/requests -> 201
+    PATCH /api/requests/6/accept -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/users/me/posts -> 200
+    GET /api/users/me/posts -> 200
+[REQ-01] Đạt (4130 ms) Gửi yêu cầu nhận đồ kèm lời nhắn
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/24/requests -> 201
+[REQ-02] Đạt (3213 ms) Gửi yêu cầu thiếu hình thức nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/25/requests -> 400
+[REQ-03] Đạt (3230 ms) Lời nhắn dài quá 1000 ký tự
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/26/requests -> 400
+[REQ-04] Đạt (2381 ms) Xin nhận đồ của chính mình
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/27/requests -> 403
+[REQ-05] Đạt (5000 ms) Gửi yêu cầu lần hai khi yêu cầu cũ còn chờ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/28/requests -> 201
+    POST /api/posts/28/requests -> 409
+[REQ-06] Đạt (8616 ms) Gửi yêu cầu cho bài đang được giữ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/29/requests -> 201
+    PATCH /api/requests/9/accept -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/29/requests -> 409
+[REQ-07] Đạt (1834 ms) Gửi yêu cầu cho bài không tồn tại
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/999999/requests -> 404
+[REQ-08] Đạt (6217 ms) Gửi lại sau khi bị từ chối
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/30/requests -> 201
+    PATCH /api/requests/10/reject -> 200
+    POST /api/posts/30/requests -> 409
+[REQ-09] Đạt (7577 ms) Xem yêu cầu đã gửi và kết quả xét duyệt
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/31/requests -> 201
+    POST /api/posts -> 201
+    POST /api/posts/32/requests -> 201
+    PATCH /api/requests/12/reject -> 200
+    GET /api/users/me/requests -> 200
+    GET /api/users/me/requests -> 200
+[REQ-10] Đạt (4852 ms) Hủy yêu cầu đang chờ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/33/requests -> 201
+    PATCH /api/requests/13/cancel -> 200
+[REQ-11] Đạt (5786 ms) Hủy yêu cầu của người khác
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/34/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/requests/14/cancel -> 403
+[REQ-12] Đạt (7040 ms) Hủy yêu cầu đã được chấp nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/35/requests -> 201
+    PATCH /api/requests/15/accept -> 200
+    PATCH /api/requests/15/cancel -> 409
+[REQ-13] Đạt (7482 ms) Gửi lại sau khi tự hủy
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/36/requests -> 201
+    PATCH /api/requests/16/cancel -> 200
+    POST /api/posts/36/requests -> 201
+[APR-01] Đạt (7385 ms) Chủ bài xem danh sách yêu cầu của bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/37/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/37/requests -> 201
+    GET /api/posts/37/requests -> 200
+[APR-02] Đạt (3550 ms) Người khác xem yêu cầu của bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/posts/38/requests -> 403
+[APR-03] Đạt (8795 ms) Chấp nhận một yêu cầu
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/39/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/39/requests -> 201
+    PATCH /api/requests/20/accept -> 200
+[APR-04] Đạt (9382 ms) Chấp nhận yêu cầu thứ hai khi bài đã giữ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/40/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/40/requests -> 201
+    PATCH /api/requests/22/accept -> 200
+    PATCH /api/requests/23/accept -> 409
+[APR-05] Đạt (6309 ms) Người không phải chủ bài chấp nhận yêu cầu
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/41/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/requests/24/accept -> 403
+[APR-06] Đạt (5770 ms) Từ chối yêu cầu kèm lý do
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/42/requests -> 201
+    PATCH /api/requests/25/reject -> 200
+[APR-07] Đạt (6965 ms) Từ chối yêu cầu đã xử lý
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/43/requests -> 201
+    PATCH /api/requests/26/reject -> 200
+    PATCH /api/requests/26/reject -> 409
+[APR-08] Đạt (2150 ms) Xét duyệt yêu cầu không tồn tại
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/requests/999999/accept -> 404
+[APR-09] Đạt (8602 ms) Người cho hủy việc giữ đồ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/44/requests -> 201
+    PATCH /api/requests/27/accept -> 200
+    PATCH /api/handovers/9/cancel -> 200
+[APR-10] Đạt (12514 ms) Hủy bàn giao xong, chấp nhận người khác
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/45/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/45/requests -> 201
+    PATCH /api/requests/28/accept -> 200
+    PATCH /api/handovers/10/cancel -> 200
+    PATCH /api/requests/29/accept -> 200
+[HO-01] Đạt (7153 ms) Hai bên xem lượt bàn giao của bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/46/requests -> 201
+    PATCH /api/requests/30/accept -> 200
+    GET /api/posts/46/handover -> 200
+    GET /api/posts/46/handover -> 200
+[HO-02] Đạt (8055 ms) Người ngoài xem lượt bàn giao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/47/requests -> 201
+    PATCH /api/requests/31/accept -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/posts/47/handover -> 403
+[HO-03] Đạt (2258 ms) Xem bàn giao của bài chưa chấp nhận ai
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts/48/handover -> 404
+[HO-04] Đạt (7139 ms) Hai bên xem liên hệ của nhau
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/49/requests -> 201
+    PATCH /api/requests/32/accept -> 200
+    GET /api/handovers/14/contact -> 200
+    GET /api/handovers/14/contact -> 200
+[HO-05] Đạt (8697 ms) Người ngoài xem liên hệ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/50/requests -> 201
+    PATCH /api/requests/33/accept -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/handovers/15/contact -> 403
+[HO-06] Đạt (7558 ms) Người cho cập nhật thời gian, địa điểm
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/51/requests -> 201
+    PATCH /api/requests/34/accept -> 200
+    PATCH /api/handovers/16 -> 200
+[HO-07] Đạt (7229 ms) Người nhận cập nhật thông tin bàn giao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/52/requests -> 201
+    PATCH /api/requests/35/accept -> 200
+    PATCH /api/handovers/17 -> 403
+[HO-08] Đạt (6714 ms) Thời gian hẹn ở quá khứ hoặc thiếu múi giờ
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/53/requests -> 201
+    PATCH /api/requests/36/accept -> 200
+    PATCH /api/handovers/18 -> 400
+    PATCH /api/handovers/18 -> 400
+[HO-09] Đạt (6331 ms) Xóa địa điểm đã ghi bằng null
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/54/requests -> 201
+    PATCH /api/requests/37/accept -> 200
+    PATCH /api/handovers/19 -> 400
+[HO-10] Đạt (11174 ms) Xác nhận đã bàn giao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/55/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/55/requests -> 201
+    PATCH /api/requests/38/accept -> 200
+    PATCH /api/handovers/20/complete -> 200
+[HO-11] Đạt (6713 ms) Người nhận tự xác nhận đã bàn giao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/56/requests -> 201
+    PATCH /api/requests/40/accept -> 200
+    PATCH /api/handovers/21/complete -> 403
+[HO-12] Đạt (9609 ms) Thao tác trên bàn giao đã kết thúc
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/57/requests -> 201
+    PATCH /api/requests/41/accept -> 200
+    PATCH /api/handovers/22/complete -> 200
+    PATCH /api/handovers/22/complete -> 409
+    PATCH /api/handovers/22/cancel -> 409
+[HO-13] Đạt (8206 ms) Người ngoài hủy bàn giao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/58/requests -> 201
+    PATCH /api/requests/42/accept -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/handovers/23/cancel -> 403
+[HO-14] Đạt (8129 ms) Người nhận hủy bàn giao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/59/requests -> 201
+    PATCH /api/requests/43/accept -> 200
+    PATCH /api/handovers/24/cancel -> 200
+[HO-15] Đạt (21675 ms) Xem lịch sử trao nhận theo vai trò
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/60/requests -> 201
+    PATCH /api/requests/44/accept -> 200
+    PATCH /api/handovers/25/complete -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/61/requests -> 201
+    PATCH /api/requests/45/accept -> 200
+    PATCH /api/handovers/26/complete -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/62/requests -> 201
+    PATCH /api/requests/46/accept -> 200
+    GET /api/users/me/handovers -> 200
+    GET /api/users/me/handovers -> 200
+    GET /api/users/me/handovers -> 200
+[HO-16] Đạt (1588 ms) Lượt bàn giao không tồn tại
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/handovers/999999/contact -> 404
+[NOTI-01] Đạt (5170 ms) Chủ bài nhận thông báo khi có yêu cầu mới
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/63/requests -> 201
+    GET /api/users/me/notifications -> 200
+[NOTI-02] Đạt (6896 ms) Người gửi nhận thông báo được chấp nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/64/requests -> 201
+    PATCH /api/requests/48/accept -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-03] Đạt (6336 ms) Người gửi nhận thông báo bị từ chối kèm lý do
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/65/requests -> 201
+    PATCH /api/requests/49/reject -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-04] Đạt (8115 ms) Người nhận được báo khi thông tin bàn giao đổi
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/66/requests -> 201
+    PATCH /api/requests/50/accept -> 200
+    PATCH /api/handovers/29 -> 200
+    GET /api/users/me/notifications -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-05] Đạt (8258 ms) Thông báo khi bàn giao hoàn thành
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/67/requests -> 201
+    PATCH /api/requests/51/accept -> 200
+    PATCH /api/handovers/30/complete -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-06] Đạt (8216 ms) Thông báo khi bàn giao bị hủy
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/68/requests -> 201
+    PATCH /api/requests/52/accept -> 200
+    PATCH /api/handovers/31/cancel -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-07] Đạt (6087 ms) Chủ bài được báo khi yêu cầu bị hủy
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/69/requests -> 201
+    PATCH /api/requests/53/cancel -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-08] Đạt (11438 ms) Yêu cầu còn chờ bị từ chối tự động khi đồ đã trao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/70/requests -> 201
+    POST /api/posts/70/requests -> 201
+    PATCH /api/requests/54/accept -> 200
+    PATCH /api/handovers/32/complete -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-09] Đạt (9217 ms) Xem danh sách, số chưa đọc và lọc theo đã đọc
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/71/requests -> 201
+    PATCH /api/requests/56/accept -> 200
+    PATCH /api/handovers/33 -> 200
+    GET /api/users/me/notifications -> 200
+    GET /api/users/me/notifications/unread-count -> 200
+    GET /api/users/me/notifications -> 200
+[NOTI-10] Đạt (7792 ms) Đánh dấu một thông báo đã đọc
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/72/requests -> 201
+    PATCH /api/requests/57/accept -> 200
+    GET /api/users/me/notifications -> 200
+    PATCH /api/notifications/116/read -> 200
+    GET /api/users/me/notifications/unread-count -> 200
+[NOTI-11] Đạt (8245 ms) Đánh dấu tất cả đã đọc
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/73/requests -> 201
+    PATCH /api/requests/58/accept -> 200
+    PATCH /api/handovers/35 -> 200
+    PATCH /api/notifications/read-all -> 200
+    GET /api/users/me/notifications/unread-count -> 200
+[NOTI-12] Đạt (8395 ms) Đánh dấu thông báo của người khác
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/74/requests -> 201
+    PATCH /api/requests/59/accept -> 200
+    GET /api/users/me/notifications -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/notifications/121/read -> 403
+[NOTI-13] Đạt (1962 ms) Thông báo không tồn tại và tham số lọc sai
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/notifications/999999/read -> 404
+    GET /api/users/me/notifications -> 400
+[NOTI-14] Đạt (119 ms) Xem thông báo khi chưa đăng nhập
+    GET /api/users/me/notifications -> 401
+[RVW-01] Đạt (10071 ms) Người nhận đánh giá người cho
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/75/requests -> 201
+    PATCH /api/requests/60/accept -> 200
+    PATCH /api/handovers/37/complete -> 200
+    POST /api/handovers/37/reviews -> 201
+    GET /api/users/me/notifications -> 200
+[RVW-02] Đạt (8575 ms) Người cho đánh giá người nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/76/requests -> 201
+    PATCH /api/requests/61/accept -> 200
+    PATCH /api/handovers/38/complete -> 200
+    POST /api/handovers/38/reviews -> 201
+[RVW-03] Đạt (6916 ms) Đánh giá khi bàn giao chưa kết thúc
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/77/requests -> 201
+    PATCH /api/requests/62/accept -> 200
+    POST /api/handovers/39/reviews -> 409
+[RVW-04] Đạt (9053 ms) Đánh giá sau khi bàn giao bị hủy
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/78/requests -> 201
+    PATCH /api/requests/63/accept -> 200
+    PATCH /api/handovers/40/cancel -> 200
+    POST /api/handovers/40/reviews -> 201
+[RVW-05] Đạt (10320 ms) Người ngoài đánh giá lượt trao nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/79/requests -> 201
+    PATCH /api/requests/64/accept -> 200
+    PATCH /api/handovers/41/complete -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/handovers/41/reviews -> 403
+[RVW-06] Đạt (10577 ms) Đánh giá hai lần cùng một lượt
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/80/requests -> 201
+    PATCH /api/requests/65/accept -> 200
+    PATCH /api/handovers/42/complete -> 200
+    POST /api/handovers/42/reviews -> 201
+    POST /api/handovers/42/reviews -> 409
+[RVW-07] Đạt (9375 ms) Số sao ngoài khoảng 1–5 hoặc sai kiểu
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/81/requests -> 201
+    PATCH /api/requests/66/accept -> 200
+    PATCH /api/handovers/43/complete -> 200
+    POST /api/handovers/43/reviews -> 400
+    POST /api/handovers/43/reviews -> 400
+    POST /api/handovers/43/reviews -> 400
+    POST /api/handovers/43/reviews -> 400
+[RVW-08] Đạt (8685 ms) Nhận xét dài quá 1000 ký tự
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/82/requests -> 201
+    PATCH /api/requests/67/accept -> 200
+    PATCH /api/handovers/44/complete -> 200
+    POST /api/handovers/44/reviews -> 400
+[RVW-09] Đạt (10590 ms) Danh sách chờ đánh giá
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/83/requests -> 201
+    PATCH /api/requests/68/accept -> 200
+    PATCH /api/handovers/45/complete -> 200
+    GET /api/users/me/reviews/pending -> 200
+    POST /api/handovers/45/reviews -> 201
+    GET /api/users/me/reviews/pending -> 200
+[RVW-10] Đạt (10095 ms) Xem lại đánh giá đã gửi
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/84/requests -> 201
+    PATCH /api/requests/69/accept -> 200
+    PATCH /api/handovers/46/complete -> 200
+    POST /api/handovers/46/reviews -> 201
+    GET /api/users/me/reviews -> 200
+[RVW-11] Đạt (20684 ms) Xem hồ sơ công khai và điểm trung bình
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/85/requests -> 201
+    PATCH /api/requests/70/accept -> 200
+    PATCH /api/handovers/47/complete -> 200
+    POST /api/handovers/47/reviews -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/86/requests -> 201
+    PATCH /api/requests/71/accept -> 200
+    PATCH /api/handovers/48/complete -> 200
+    POST /api/handovers/48/reviews -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/users/179 -> 200
+[RVW-12] Đạt (19208 ms) Lọc đánh giá nhận được theo vai trò và số sao
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/87/requests -> 201
+    PATCH /api/requests/72/accept -> 200
+    PATCH /api/handovers/49/complete -> 200
+    POST /api/handovers/49/reviews -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/88/requests -> 201
+    PATCH /api/requests/73/accept -> 200
+    PATCH /api/handovers/50/complete -> 200
+    POST /api/handovers/50/reviews -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/users/183/reviews -> 200
+    GET /api/users/183/reviews -> 200
+[RVW-13] Đạt (2000 ms) Hồ sơ người dùng không tồn tại
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/users/999999 -> 404
+    GET /api/users/0 -> 404
+[RVW-14] Đạt (10238 ms) Thông báo khi có đánh giá mới
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/89/requests -> 201
+    PATCH /api/requests/74/accept -> 200
+    PATCH /api/handovers/51/complete -> 200
+    POST /api/handovers/51/reviews -> 201
+    GET /api/users/me/notifications -> 200
+[RVW-15] Đạt (9423 ms) Database chặn sửa đánh giá đã gửi
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/90/requests -> 201
+    PATCH /api/requests/75/accept -> 200
+    PATCH /api/handovers/52/complete -> 200
+    POST /api/handovers/52/reviews -> 201
+[ADM-01] Đạt (1621 ms) Người dùng thường gọi API quản trị
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    GET /api/admin/users -> 403
+    GET /api/admin/users -> 401
+[ADM-02] Đạt (4390 ms) Admin xem và tìm người dùng
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/admin/users -> 200
+    GET /api/admin/users -> 200
+[ADM-03] Đạt (4433 ms) Khóa tài khoản
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/admin/users/196/lock -> 200
+    POST /api/auth/login -> 403
+    GET /api/users/me -> 403
+[ADM-04] Đạt (5541 ms) Bài của tài khoản bị khóa tạm ẩn
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/admin/users/198/lock -> 200
+    GET /api/posts -> 200
+    PATCH /api/admin/users/198/unlock -> 200
+    GET /api/posts -> 200
+[ADM-05] Đạt (4092 ms) Khóa chính mình hoặc admin khác
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/admin/users/199/lock -> 403
+    PATCH /api/admin/users/200/lock -> 403
+[ADM-06] Đạt (6460 ms) Khóa thiếu lý do, khóa lần hai, mở khóa tài khoản đang mở
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/admin/users/202/lock -> 400
+    PATCH /api/admin/users/202/lock -> 200
+    PATCH /api/admin/users/202/lock -> 409
+    PATCH /api/admin/users/203/unlock -> 409
+[ADM-07] Đạt (5183 ms) Mở khóa thì đăng nhập lại được
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    PATCH /api/admin/users/205/lock -> 200
+    PATCH /api/admin/users/205/unlock -> 200
+    POST /api/auth/login -> 200
+[ADM-08] Đạt (10804 ms) Bên nhận vẫn hủy được bàn giao khi chủ bài bị khóa
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/93/requests -> 201
+    PATCH /api/requests/76/accept -> 200
+    PATCH /api/admin/users/207/lock -> 200
+    PATCH /api/handovers/53/cancel -> 200
+[ADM-09] Đạt (9584 ms) Admin xem mọi bài, kể cả đã xóa
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/94/requests -> 201
+    PATCH /api/requests/77/reject -> 200
+    DELETE /api/posts/94 -> 204
+    GET /api/admin/posts -> 200
+    GET /api/admin/posts/94 -> 200
+[ADM-10] Đạt (9514 ms) Ẩn bài đăng vi phạm
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/95/requests -> 201
+    PATCH /api/admin/posts/95/hide -> 200
+    GET /api/posts/95 -> 404
+    GET /api/users/me/notifications -> 200
+    GET /api/users/me/notifications -> 200
+[ADM-11] Đạt (11736 ms) Ẩn bài đang bàn giao, đã ẩn hoặc đã xóa
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/96/requests -> 201
+    PATCH /api/requests/79/accept -> 200
+    PATCH /api/admin/posts/96/hide -> 409
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/admin/posts/97/hide -> 200
+    PATCH /api/admin/posts/97/hide -> 409
+[ADM-12] Đạt (6544 ms) Hiện lại bài đã ẩn
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/admin/posts/98/hide -> 200
+    PATCH /api/admin/posts/98/unhide -> 200
+    GET /api/posts/98 -> 200
+    GET /api/users/me/notifications -> 200
+    PATCH /api/admin/posts/98/unhide -> 409
+[ADM-13] Đạt (3618 ms) Thêm danh mục
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/admin/categories -> 201
+    GET /api/categories -> 200
+    POST /api/admin/categories -> 409
+    POST /api/admin/categories -> 400
+[ADM-14] Đạt (6739 ms) Đổi tên danh mục
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/admin/categories -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    PATCH /api/admin/categories/7 -> 200
+    GET /api/posts/99 -> 200
+    PATCH /api/admin/categories/7 -> 409
+    PATCH /api/admin/categories/999999 -> 404
+[ADM-15] Đạt (20951 ms) Ẩn đánh giá: biến khỏi hồ sơ công khai, điểm tính lại
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/100/requests -> 201
+    PATCH /api/requests/80/accept -> 200
+    PATCH /api/handovers/55/complete -> 200
+    POST /api/handovers/55/reviews -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/101/requests -> 201
+    PATCH /api/requests/81/accept -> 200
+    PATCH /api/handovers/56/complete -> 200
+    POST /api/handovers/56/reviews -> 201
+    GET /api/admin/reviews -> 200
+    PATCH /api/admin/reviews/14/hide -> 200
+    GET /api/users/225 -> 200
+    GET /api/users/me/reviews -> 200
+[ADM-16] Đạt (13669 ms) Hiện lại đánh giá và các lỗi trạng thái
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/102/requests -> 201
+    PATCH /api/requests/82/accept -> 200
+    PATCH /api/handovers/57/complete -> 200
+    POST /api/handovers/57/reviews -> 201
+    PATCH /api/admin/reviews/15/hide -> 200
+    PATCH /api/admin/reviews/15/hide -> 409
+    PATCH /api/admin/reviews/15/unhide -> 200
+    PATCH /api/admin/reviews/15/unhide -> 409
+    PATCH /api/admin/reviews/999999/hide -> 404
+[DB-01] Đạt (1537 ms) Database chặn trùng email và sai định dạng
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+[DB-02] Đạt (1488 ms) Database chặn bài sai dữ liệu
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+[DB-03] Đạt (1964 ms) Không xóa được danh mục đang có bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+[DB-04] Đạt (4461 ms) Mỗi người chỉ một yêu cầu còn hiệu lực cho mỗi bài
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/106/requests -> 201
+[DB-05] Đạt (9370 ms) Mỗi bài tối đa một yêu cầu được chấp nhận
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/107/requests -> 201
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts/107/requests -> 201
+    PATCH /api/requests/85/accept -> 200
+[DB-06] Đạt (6295 ms) Trạng thái bàn giao và thời điểm hoàn thành phải khớp
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/108/requests -> 201
+    PATCH /api/requests/87/accept -> 200
+[DB-07] Đạt (16427 ms) Database chặn đánh giá sai luật
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/109/requests -> 201
+    PATCH /api/requests/88/accept -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/110/requests -> 201
+    PATCH /api/requests/89/accept -> 200
+    PATCH /api/handovers/61/complete -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+[DB-08] Đạt (1348 ms) Khóa tài khoản phải có thời điểm khóa
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+[E2E-01] Đạt (17441 ms) Một vòng trao tặng trọn vẹn
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    GET /api/posts -> 200
+    POST /api/posts/111/requests -> 201
+    GET /api/users/me/notifications -> 200
+    GET /api/posts/111/requests -> 200
+    PATCH /api/requests/90/accept -> 200
+    PATCH /api/handovers/62 -> 200
+    GET /api/users/me/notifications -> 200
+    GET /api/handovers/62/contact -> 200
+    GET /api/handovers/62/contact -> 200
+    PATCH /api/handovers/62/complete -> 200
+    POST /api/handovers/62/reviews -> 201
+    POST /api/handovers/62/reviews -> 201
+    GET /api/users/me/handovers -> 200
+    GET /api/users/me/reviews/pending -> 200
+    GET /api/users/me/handovers -> 200
+    GET /api/users/me/reviews/pending -> 200
+    GET /api/users/249 -> 200
+    GET /api/users/250 -> 200
+[E2E-02] Đạt (16289 ms) Người nhận bỏ cuộc, đồ được trao cho người khác
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/112/requests -> 201
+    POST /api/posts/112/requests -> 201
+    PATCH /api/requests/91/accept -> 200
+    PATCH /api/handovers/63/cancel -> 200
+    PATCH /api/requests/92/accept -> 200
+    PATCH /api/handovers/64/complete -> 200
+    GET /api/users/me/handovers -> 200
+    POST /api/handovers/63/reviews -> 201
+[E2E-03] Đạt (14287 ms) Kiểm duyệt bài vi phạm
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/113/requests -> 201
+    POST /api/posts/113/requests -> 201
+    PATCH /api/admin/posts/113/hide -> 200
+    GET /api/posts -> 200
+    GET /api/users/me/requests -> 200
+    GET /api/users/me/requests -> 200
+    GET /api/users/me/notifications -> 200
+    PATCH /api/admin/posts/113/unhide -> 200
+    GET /api/posts -> 200
+    POST /api/posts/113/requests -> 409
+[E2E-04] Đạt (13703 ms) Khóa tài khoản đang có giao dịch dở
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/auth/register -> 201
+    POST /api/auth/login -> 200
+    POST /api/posts -> 201
+    POST /api/posts/114/requests -> 201
+    PATCH /api/requests/95/accept -> 200
+    GET /api/admin/users -> 200
+    PATCH /api/admin/users/259/lock -> 200
+    GET /api/users/me/posts -> 403
+    POST /api/auth/login -> 403
+    PATCH /api/handovers/65/cancel -> 200
+    PATCH /api/admin/users/259/unlock -> 200
+    POST /api/auth/login -> 200
