@@ -1,5 +1,8 @@
 """Test case Sprint 3: thông báo (F11), đánh giá (F12), quản trị (F14)."""
+import os
+import time
 import uuid
+from datetime import datetime, timedelta, timezone
 
 import psycopg
 
@@ -162,6 +165,31 @@ def _(t: Ctx):
       steps=["GET /api/users/me/notifications không token"], expected="401", kind="Phân quyền", priority="Trung bình")
 def _(t: Ctx):
     t.expect(t.get("/api/users/me/notifications"), 401)
+
+
+@case("NOTI-15", "US11.3", "Giờ hẹn trong thông báo đổi bàn giao là giờ Việt Nam (BUG-02)",
+      pre="Server chạy múi giờ UTC, như máy chủ cloud, Docker, CI (bộ chạy tự giả lập trên macOS, Linux)",
+      steps=["A đặt lịch bàn giao 06:30 sáng giờ Việt Nam (giờ UTC là 23:30 hôm trước)", "B xem thông báo"],
+      expected='handover_updated ghi "06:30 <ngày theo giờ Việt Nam>", không ghi "23:30 <hôm trước>"')
+def _(t: Ctx):
+    vn = timezone(timedelta(hours=7))
+    meeting = (datetime.now(vn) + timedelta(days=30)).replace(hour=6, minute=30, second=0, microsecond=0)
+    old_tz = os.environ.get("TZ")
+    if hasattr(time, "tzset"):
+        os.environ["TZ"] = "UTC"
+        time.tzset()
+    try:
+        a, b, _, _, ho = t.accepted()
+        t.expect(t.patch(f"/api/handovers/{ho['id']}", a, json={"meetingTime": meeting.isoformat()}), 200)
+        n = t.notifications(b)[0]
+    finally:
+        if hasattr(time, "tzset"):
+            if old_tz is None:
+                os.environ.pop("TZ", None)
+            else:
+                os.environ["TZ"] = old_tz
+            time.tzset()
+    t.check(n["type"] == "handover_updated" and f"{meeting:%H:%M %d/%m/%Y}" in n["message"], n["message"])
 
 
 # ================= F12 ĐÁNH GIÁ =================
@@ -535,3 +563,4 @@ def _(t: Ctx):
     t.expect(t.patch(f"/api/admin/reviews/{r['id']}/unhide", admin), 200)
     t.expect(t.patch(f"/api/admin/reviews/{r['id']}/unhide", admin), 409, "Đánh giá này đang không bị ẩn")
     t.expect(t.patch("/api/admin/reviews/999999/hide", admin, json={"reason": "x"}), 404, "Không tìm thấy đánh giá")
+
