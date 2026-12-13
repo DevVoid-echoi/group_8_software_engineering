@@ -5,13 +5,13 @@ Tích hợp ở dự án này là chỗ các tầng ghép với nhau: **frontend
 
 | Bộ | Kiểm chỗ ghép nào | Số ca | Ở đâu | Chạy |
 |---|---|---|---|---|
-| I. Test tích hợp backend | HTTP → FastAPI → service → repository → PostgreSQL thật | 78 | `backend/tests/test_*.py` | `pytest`, CI mỗi lần push |
+| I. Test tích hợp backend | HTTP → FastAPI → service → repository → PostgreSQL thật | 87 | `backend/tests/test_*.py` | `pytest`, CI mỗi lần push |
 | II. Ràng buộc database | Database tự chặn dữ liệu sai khi ghi thẳng bằng SQL, bỏ qua backend | 8 | `DB-01`…`DB-08` trong [02-system-test-cases.md](02-system-test-cases.md#db-ràng-buộc-database-sprint-13) | `run_system_tests.py --only DB` |
 | III. Hợp đồng API của frontend | Lớp gọi API của frontend gửi đúng request và xử lý đúng mọi loại phản hồi | 20 | `frontend/posts/tests/api-contract.test.mjs` | `npm run test:posts`, CI mỗi lần push |
 
 Kết quả: [report/04-automated-suites.md](../report/04-automated-suites.md).
 
-## I. Test tích hợp backend (pytest, 78 ca)
+## I. Test tích hợp backend (pytest, 87 ca)
 
 Mỗi file tạo một schema PostgreSQL tạm từ `database/schema.sql` + `seed.sql`, gọi API qua `TestClient`,
 xóa schema khi xong (`backend/tests/conftest.py`). Các test "…at_once" mở nhiều luồng gọi **cùng lúc** để
@@ -110,6 +110,29 @@ kiểm khóa dòng và chỉ mục duy nhất, việc mà test hệ thống tu�
 | 15 | `test_categories` | US14.5 | Thêm, đổi tên, trùng tên |
 | 16 | `test_same_category_twice_at_once` | US14.5 | **Đồng thời**: thêm cùng tên 2 lần chỉ tạo 1 |
 | 17 | `test_reviews` | US14.6, US14.7 | Xem, ẩn, hiện lại đánh giá |
+
+### test_auth_token.py: Token đăng nhập (7 ca, thêm ngày 13/12/2026)
+
+Token tự ký trong test bằng đúng secret của server, để thử những token mà giao diện không tạo ra được.
+
+| # | Test | US | Kiểm gì |
+|---|---|---|---|
+| 1 | `test_expired_token_401` | US03 | Token ký đúng nhưng đã hết hạn 1 giây: 401 (token còn hạn ký cùng cách thì 200, để chắc test ký đúng) |
+| 2 | `test_tampered_token_401` | US03, US14.1 | Sửa `sub` sang người khác, `role` thành admin, giữ chữ ký cũ: `/users/me` và `/admin/users` đều 401 |
+| 3 | `test_wrong_secret_and_unsigned_token_401` | US03 | Ký bằng secret khác, token `alg: none` không chữ ký: 401 |
+| 4 | `test_token_missing_claims_401` | US03 | Thiếu `exp`, thiếu `sub`, `sub` không phải số: 401 |
+| 5 | `test_token_of_unknown_user_401` | US03 | Token đúng chữ ký của tài khoản không tồn tại: 401 "Tài khoản không tồn tại" |
+| 6 | `test_malformed_authorization_header_401` | US03 | Header thiếu `Bearer`, dùng `Basic`, `Bearer` rỗng: 401 "Bạn cần đăng nhập để tiếp tục" |
+| 7 | `test_role_is_read_from_database_not_token` | US14.1 | Hạ admin xuống người thường trong database: token cũ bị 403 ngay; nâng người thường lên admin: token cũ (ghi `role: user`) vào được trang quản trị ngay |
+
+### test_notification_time.py: Giờ trong thông báo (2 ca, BUG-02)
+
+Tự đặt múi giờ của tiến trình test thành UTC (`TZ=UTC` + `time.tzset()`, giống máy chủ cloud và CI) rồi kiểm.
+
+| # | Test | US | Kiểm gì |
+|---|---|---|---|
+| 1 | `test_handover_detail_uses_vietnam_time` | US11.3 | 23:30 UTC ngày 15/01 được ghi thành "06:30 16/01/2027" |
+| 2 | `test_handover_updated_notification_uses_vietnam_time` | US11.3 | Qua API thật: hẹn 06:30 giờ Việt Nam, API trả đúng giờ, thông báo của người nhận ghi "06:30 <ngày giờ Việt Nam>" |
 
 ### Còn lại (2 ca)
 

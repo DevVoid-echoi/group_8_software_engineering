@@ -1,0 +1,86 @@
+# Bằng chứng BUG-02 (giờ hẹn trong thông báo đổi bàn giao lệch 7 tiếng khi server chạy UTC)
+# Test: backend/tests/test_notification_time.py. Giờ hẹn 06:30 sáng giờ Việt Nam = 23:30 UTC hôm trước.
+
+########## 1. TRƯỚC KHI SỬA: 2 ca KHÔNG ĐẠT ##########
+# BUG-02, trước khi sửa: commit a93b0ed (main db7f9e9 + bản sửa BUG-01), code handovers/service.py chưa đổi
+# Máy chạy: macOS 27.0.1, múi giờ máy +07 (+0700); test tự giả lập server chạy UTC
+$ .venv/bin/python -m pytest tests/test_notification_time.py -v
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- backend/.venv/bin/python
+rootdir: backend
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+tests/test_notification_time.py::test_handover_detail_uses_vietnam_time FAILED [ 50%]
+tests/test_notification_time.py::test_handover_updated_notification_uses_vietnam_time FAILED [100%]
+
+=================================== FAILURES ===================================
+____________________ test_handover_detail_uses_vietnam_time ____________________
+
+server_in_utc = None
+
+    def test_handover_detail_uses_vietnam_time(server_in_utc):
+        # 23:30 UTC ngày 15/01 = 06:30 sáng 16/01 giờ Việt Nam: sai múi giờ thì lệch cả giờ lẫn ngày.
+        meeting = datetime(2027, 1, 15, 23, 30, tzinfo=timezone.utc)
+>       assert _format_handover_detail("direct", meeting, "Cổng trường") == \
+            "nhận trực tiếp - 06:30 16/01/2027 - tại Cổng trường"
+E       AssertionError: assert 'nhận trực ti...i Cổng trường' == 'nhận trực ti...i Cổng trường'
+E         
+E         - nhận trực tiếp - 06:30 16/01/2027 - tại Cổng trường
+E         ?                  ^^     ^
+E         + nhận trực tiếp - 23:30 15/01/2027 - tại Cổng trường
+E         ?                  ^^     ^
+
+tests/test_notification_time.py:34: AssertionError
+_____________ test_handover_updated_notification_uses_vietnam_time _____________
+
+client = <starlette.testclient.TestClient object at 0x10fcd8050>
+make_user = <function make_user.<locals>._make at 0x10fcf0bf0>
+post_payload = {'title': 'Áo khoác test c2d31f82', 'categoryId': 2, 'description': 'Size M, còn mới 80%', 'itemCondition': 'used', ...}
+server_in_utc = None
+
+    def test_handover_updated_notification_uses_vietnam_time(client, make_user, post_payload, server_in_utc):
+        f = accepted_flow(client, make_user, post_payload)
+        # Chủ bài hẹn 06:30 sáng giờ Việt Nam, khoảng một tháng sau (giờ UTC là 23:30 hôm trước).
+        meeting = (datetime.now(VN) + timedelta(days=30)).replace(hour=6, minute=30, second=0, microsecond=0)
+        res = client.patch(f"/api/handovers/{f['handover']['id']}", headers=f["oh"],
+                           json={"meetingTime": meeting.isoformat(), "meetingLocation": "Cổng trường ĐHBK"})
+        assert res.status_code == 200
+        saved = datetime.fromisoformat(res.json()["handover"]["meetingTime"])
+        assert saved == meeting and saved.astimezone(timezone.utc).day != meeting.day  # API vẫn trả UTC, đúng
+        notif = client.get("/api/users/me/notifications", headers=f["rh"]).json()["data"][0]
+        assert notif["type"] == "handover_updated"
+>       assert f"{meeting:%H:%M %d/%m/%Y} - tại Cổng trường ĐHBK" in notif["message"], notif["message"]
+E       AssertionError: Thông tin bàn giao "Áo khoác test c2d31f82" đã thay đổi: giao hàng - 23:30 11/01/2027 - tại Cổng trường ĐHBK
+E       assert '06:30 12/01/2027 - tại Cổng trường ĐHBK' in 'Thông tin bàn giao "Áo khoác test c2d31f82" đã thay đổi: giao hàng - 23:30 11/01/2027 - tại Cổng trường ĐHBK'
+
+tests/test_notification_time.py:50: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+
+=========================== short test summary info ============================
+FAILED tests/test_notification_time.py::test_handover_detail_uses_vietnam_time
+FAILED tests/test_notification_time.py::test_handover_updated_notification_uses_vietnam_time
+======================== 2 failed, 1 warning in 13.48s =========================
+
+
+########## 2. SAU KHI SỬA (commit 3b33a17): 2 ca ĐẠT ##########
+# BUG-02, sau khi sửa: handovers/service.py đổi giờ sang VN_TZ = UTC+7 cố định
+# Máy chạy: macOS 27.0.1, múi giờ máy +07 (+0700); test tự giả lập server chạy UTC
+$ .venv/bin/python -m pytest tests/test_notification_time.py -v
+============================= test session starts ==============================
+platform darwin -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- backend/.venv/bin/python
+rootdir: backend
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+tests/test_notification_time.py::test_handover_detail_uses_vietnam_time PASSED [ 50%]
+tests/test_notification_time.py::test_handover_updated_notification_uses_vietnam_time PASSED [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+
+======================== 2 passed, 1 warning in 10.12s =========================
+
+$ TZ=UTC .venv/bin/python -m pytest tests/test_notification_time.py -q   # server thật sự chạy UTC, như CI
+2 passed, 1 warning in 10.18s

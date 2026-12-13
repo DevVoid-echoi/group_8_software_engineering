@@ -9,19 +9,19 @@ Tất cả gọi API thật trên backend thật và PostgreSQL thật (schema t
 | Nhóm | Mã | Số ca |
 |---|---|---|
 | Quy ước chung của API | `CMN` | 6 |
-| Tài khoản: đăng ký, đăng nhập, xem tài khoản | `AUTH` | 14 |
+| Tài khoản: đăng ký, đăng nhập, xem tài khoản | `AUTH` | 17 |
 | Danh mục | `CAT` | 1 |
 | Bài đăng và tìm kiếm | `POST` | 26 |
 | F6 Hồ sơ cá nhân | `PRO` | 7 |
 | F8 Yêu cầu nhận đồ | `REQ` | 13 |
 | F9 Xét duyệt yêu cầu | `APR` | 10 |
 | F10 Bàn giao | `HO` | 16 |
-| F11 Thông báo | `NOTI` | 14 |
+| F11 Thông báo | `NOTI` | 15 |
 | F12 Đánh giá | `RVW` | 15 |
-| F14 Quản trị | `ADM` | 16 |
+| F14 Quản trị | `ADM` | 17 |
 | Ràng buộc database | `DB` | 8 |
 | Kịch bản end-to-end | `E2E` | 4 |
-| **Tổng** | | **150** |
+| **Tổng** | | **155** |
 
 ## CMN: Quy ước chung của API (Sprint 1–3)
 
@@ -52,6 +52,9 @@ Tất cả gọi API thật trên backend thật và PostgreSQL thật (schema t
 | AUTH-12 | US03 | Xem tài khoản khi chưa đăng nhập | – | 1. GET /api/users/me không gửi token | 401 | Phân quyền | Cao |
 | AUTH-13 | US03 | Token sai hoặc bị sửa | – | 1. GET /api/users/me với token = abc.def.ghi | 401, message "Phiên đăng nhập không hợp lệ hoặc đã hết hạn" | Bảo mật | Cao |
 | AUTH-14 | US01 | Mật khẩu lưu dạng băm bcrypt | Vừa đăng ký một tài khoản | 1. Đọc cột password_hash trong bảng users | Bắt đầu bằng $2b$, không chứa mật khẩu gốc | Bảo mật | Cao |
+| AUTH-15 | US03 | Token thật nhưng đã hết hạn | Token ký đúng secret của server, exp sớm hơn hiện tại 1 giây | 1. GET /api/users/me với token còn hạn (đối chứng)<br>2. GET /api/users/me với token đã hết hạn | Token còn hạn: 200. Token hết hạn: 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn" | Bảo mật | Cao |
+| AUTH-16 | US03, US14.1 | Sửa nội dung token để mạo danh người khác hoặc lên admin | Có token thật của A | 1. Đổi sub trong token sang id của B, role thành admin, giữ nguyên chữ ký<br>2. GET /api/users/me<br>3. GET /api/admin/users | Cả hai 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn": chữ ký không khớp nội dung | Bảo mật | Cao |
+| AUTH-17 | US03 | Token ký bằng secret khác hoặc không có chữ ký | – | 1. GET /api/users/me với token ký bằng secret khác<br>2. GET /api/users/me với token alg = none, không có chữ ký | Cả hai 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn" | Bảo mật | Cao |
 
 ## CAT: Danh mục (Sprint 1)
 
@@ -174,6 +177,7 @@ Tất cả gọi API thật trên backend thật và PostgreSQL thật (schema t
 | NOTI-12 | US11.5 | Đánh dấu thông báo của người khác | – | 1. C: PATCH /api/notifications/:id/read (thông báo của B) | 403, "Bạn không có quyền thao tác với thông báo này" | Phân quyền | Cao |
 | NOTI-13 | US11.5 | Thông báo không tồn tại và tham số lọc sai | – | 1. PATCH /api/notifications/999999/read<br>2. GET /api/users/me/notifications?isRead=abc | 404 "Không tìm thấy thông báo"; 400 "isRead phải là true hoặc false" | Chức năng | Thấp |
 | NOTI-14 | US11.4 | Xem thông báo khi chưa đăng nhập | – | 1. GET /api/users/me/notifications không token | 401 | Phân quyền | Trung bình |
+| NOTI-15 | US11.3 | Giờ hẹn trong thông báo đổi bàn giao là giờ Việt Nam (BUG-02) | Server chạy múi giờ UTC, như máy chủ cloud, Docker, CI (bộ chạy tự giả lập trên macOS, Linux) | 1. A đặt lịch bàn giao 06:30 sáng giờ Việt Nam (giờ UTC là 23:30 hôm trước)<br>2. B xem thông báo | handover_updated ghi "06:30 <ngày theo giờ Việt Nam>", không ghi "23:30 <hôm trước>" | Chức năng | Cao |
 
 ## RVW: F12 Đánh giá (Sprint 3)
 
@@ -215,6 +219,7 @@ Tất cả gọi API thật trên backend thật và PostgreSQL thật (schema t
 | ADM-14 | US14.5 | Đổi tên danh mục | – | 1. PATCH /api/admin/categories/:id {name mới}<br>2. Xem bài thuộc danh mục<br>3. Đổi sang tên trùng danh mục khác<br>4. Đổi danh mục không tồn tại | 200 và bài hiện tên mới; 409 khi trùng; 404 khi không tồn tại | Chức năng | Cao |
 | ADM-15 | US14.6, US14.7 | Ẩn đánh giá: biến khỏi hồ sơ công khai, điểm tính lại | A có 2 đánh giá: 5 sao và 1 sao | 1. Admin: GET /api/admin/reviews?revieweeId=A<br>2. Ẩn đánh giá 1 sao<br>3. Xem hồ sơ A<br>4. Người viết xem đánh giá đã gửi | Danh sách admin có 2 đánh giá; sau khi ẩn: hồ sơ A average = 5.0, count = 1; người viết vẫn thấy (isHidden = true) | Chức năng | Cao |
 | ADM-16 | US14.7 | Hiện lại đánh giá và các lỗi trạng thái | – | 1. Ẩn đánh giá 2 lần<br>2. Hiện lại<br>3. Hiện lại lần nữa<br>4. Ẩn đánh giá không tồn tại | 409 "Đánh giá này đang bị ẩn"; 200; 409 "Đánh giá này đang không bị ẩn"; 404 "Không tìm thấy đánh giá" | Chức năng | Trung bình |
+| ADM-17 | US14.1 | Đổi quyền trong database có hiệu lực ngay với token cũ | Quyền chỉ đổi được bằng SQL (không có API đổi quyền) | 1. Admin X gọi GET /api/admin/users<br>2. UPDATE users SET role = 'user' cho X; X dùng token cũ gọi lại<br>3. User Y (token ghi role user) gọi GET /api/admin/users<br>4. UPDATE role = 'admin' cho Y; Y gọi lại bằng token cũ | 200; 403 "Bạn không có quyền quản trị"; 403; 200: backend đọc quyền từ database, không đọc từ token | Phân quyền | Cao |
 
 ## DB: Ràng buộc database (Sprint 1–3)
 

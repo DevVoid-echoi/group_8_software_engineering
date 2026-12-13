@@ -1,0 +1,27 @@
+$ cd frontend; npm run test:posts   (14/12/2026 01:11, Node v26.11.0, commit 405671e)
+
+> test:posts
+> node posts/tests/api-contract.test.mjs
+
+PASS: 20 HTTP client checks
+  ✓ Categories use public GET /categories
+  ✓ List uses documented pagination and preserves an empty response
+  ✓ Page changes use the API page parameter
+  ✓ Public detail preserves the post envelope
+  ✓ Registration calls the real HTTP client
+  ✓ Login reads token and user from the backend response
+  ✓ Account request sends the shared Bearer token
+  ✓ Create payload has numeric categoryId and excludes owner/status/empty image
+  ✓ Create sends POST JSON and authentication
+  ✓ PATCH never sends status (spec 8.17)
+  ✓ PATCH sends only changed fields
+  ✓ DELETE handles 204 without reading a body
+  ✓ 400 preserves backend field validation errors
+  ✓ 403 preserves the backend permission decision
+  ✓ 404 stays an error instead of substituting data
+  ✓ Network failure is reported without a fallback request
+  ✓ 401 clears the expired account session
+  ✓ Protected writes without a token do not make a request
+  ✓ A legacy preview token is discarded before reaching the backend
+  ✓ Form validation follows field limits and rejects unsafe image URLs
+exit=0

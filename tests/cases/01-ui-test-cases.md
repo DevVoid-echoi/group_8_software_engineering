@@ -19,10 +19,10 @@ mẫu: `matkhau123`. Ký hiệu: **A** = a@gmail.com, **B** = b@gmail.com, **C**
 | Yêu cầu nhận đồ | `UI-REQ` | 3 |
 | Xét duyệt yêu cầu | `UI-APR` | 2 |
 | Bàn giao, lịch sử | `UI-HO` | 5 |
-| Thông báo | `UI-NOTI` | 2 |
+| Thông báo | `UI-NOTI` | 3 |
 | Đánh giá | `UI-RVW` | 3 |
 | Quản trị | `UI-ADM` | 9 |
-| **Tổng** | | **47** |
+| **Tổng** | | **48** |
 
 ## UI-CMN: Chung
 
@@ -98,6 +98,7 @@ mẫu: `matkhau123`. Ký hiệu: **A** = a@gmail.com, **B** = b@gmail.com, **C**
 |---|---|---|---|---|---|---|
 | UI-NOTI-01 | US11.1, US11.4, US11.6 | Chuông thông báo và mở thông báo | C vừa gửi yêu cầu cho bài của B | Đăng nhập B > bấm chuông > bấm thông báo | Chuông có số 1; nội dung "Lê Hoàng C muốn nhận…"; bấm thì mở trang yêu cầu của bài, số trên chuông mất | Cao |
 | UI-NOTI-02 | US11.2, US11.3, US11.4, US11.5, US11.7, US11.9 | Đủ loại thông báo, đánh dấu tất cả đã đọc | C đã qua chấp nhận, cập nhật bàn giao, hoàn thành, được đánh giá, bài bị ẩn | Đăng nhập C > bấm chuông > "Đánh dấu tất cả đã đọc" | Danh sách mới nhất trước, đúng câu chữ từng loại, có thời gian tương đối; sau khi đánh dấu thì số trên chuông biến mất | Cao |
+| UI-NOTI-03 | US11.3 | Giờ hẹn trong thông báo đúng giờ Việt Nam (BUG-02) | Backend chạy trên máy đặt giờ UTC (`TZ=UTC`); A đang bàn giao cho C | A lưu thời gian 06:30 một ngày tới, địa điểm "Cổng trường ĐHBK" > đăng nhập C > bấm chuông > mở trang Bàn giao | Thông báo ghi "06:30 <ngày đó>", khớp "Thời gian gặp" trên trang Bàn giao; không ghi "23:30 <hôm trước>" | Cao |
 
 ## UI-RVW: Đánh giá
 

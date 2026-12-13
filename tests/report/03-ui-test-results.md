@@ -2,14 +2,19 @@
 
 Đặc tả từng ca: [cases/01-ui-test-cases.md](../cases/01-ui-test-cases.md).
 
-| Mục | Giá trị |
-|---|---|
-| Ngày chạy | 12/12/2026 |
-| Người chạy | Lê Khánh Ngọc |
-| Mã nguồn | commit `84f65a5` (`main`) |
-| Môi trường | Windows 11, Chromium; frontend `python -m http.server 5500`; backend `uvicorn` cổng 3000; PostgreSQL Supabase, schema riêng chỉ dùng cho lần chạy này, dựng từ `schema.sql` + `seed.sql` + `seed_demo.py` |
-| Khung hình | 1024 × 768 (máy tính); 375 × 812 (điện thoại, UI-CMN-05) |
-| **Kết quả** | **46/47 đạt**, 1 không đạt (BUG-01) |
+| Mục | Vòng 1 | Vòng 2: kiểm lại lỗi đã sửa và kiểm thử hồi quy |
+|---|---|---|
+| Ngày chạy | 12/12/2026 | 13–14/12/2026 |
+| Người chạy | Lê Khánh Ngọc | Thái Sơn |
+| Mã nguồn | commit `84f65a5` (`main`) | nhánh `fix/checklist9`, lần cuối trên commit `405671e` |
+| Cách chạy | Chạy tay | Tự động bằng Playwright, đi đúng các bước của từng ca ([script](evidence/ui-scripts/)) |
+| Môi trường | Windows 11, Chromium; frontend `python -m http.server 5500`; backend `uvicorn` cổng 3000; PostgreSQL Supabase, schema riêng dựng từ `schema.sql` + `seed.sql` + `seed_demo.py` | macOS, Chromium headless đặt giờ Việt Nam; frontend cổng 5501; backend cổng 3001 chạy với `TZ=UTC` như máy chủ cloud; PostgreSQL Supabase, schema tạm dựng từ `schema.sql` + `seed.sql`, mỗi ca tự tạo dữ liệu qua API |
+| Khung hình | 1024 × 768; 375 × 812 (UI-CMN-05) | 1280 × 820; 375 × 812 (UI-CMN-05) |
+| Ca đã chạy | 47 | 17 ca theo [checklist hồi quy, mục B](05-regression-checklist.md#b-chọn-nhóm-cần-chạy-lại-theo-phần-code-đã-sửa) (code sửa ở `header.js`, `handovers`, `api/notifications.js`), gồm ca mới UI-NOTI-03 |
+| **Kết quả** | **46/47 đạt**, 1 không đạt (BUG-01) | Trước khi sửa: UI-HO-02, 04, UI-RVW-01 (BUG-01), UI-NOTI-03 (BUG-02), UI-CMN-03 (BUG-03) không đạt. **Sau khi sửa: 17/17 đạt** |
+
+Kết quả tổng hợp dưới đây lấy **lần chạy gần nhất** của từng ca: 17 ca chạy ở vòng 2, 31 ca còn lại giữ kết quả
+vòng 1 vì phần code chúng dùng không đổi (theo mục B của checklist hồi quy).
 
 | Nhóm | Số ca | Đạt | Không đạt |
 |---|---|---|---|
@@ -19,21 +24,21 @@
 | UI-PRO | 2 | 2 | 0 |
 | UI-REQ | 3 | 3 | 0 |
 | UI-APR | 2 | 2 | 0 |
-| UI-HO | 5 | 4 | 1 |
-| UI-NOTI | 2 | 2 | 0 |
+| UI-HO | 5 | 5 | 0 |
+| UI-NOTI | 3 | 3 | 0 |
 | UI-RVW | 3 | 3 | 0 |
 | UI-ADM | 9 | 9 | 0 |
-| **Tổng** | **47** | **46** | **1** |
+| **Tổng** | **48** | **48** | **0** |
 
 ## Chi tiết
 
 | Mã | Kết quả | Kết quả thực tế | Bằng chứng |
 |---|---|---|---|
-| UI-CMN-01 | ✅ Đạt | Tắt backend: trang chủ hiện "Chưa tải được danh sách đồ" và hộp báo lỗi | |
-| UI-CMN-02 | ✅ Đạt | `history.html` chuyển sang `login.html?next=…`, có câu "Bạn cần đăng nhập để tiếp tục." | |
-| UI-CMN-03 | ✅ Đạt | Token sửa chữ ký: chuyển sang `login.html?expired=1&next=%2Fpages%2Fmy-posts.html`, hiện "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", localStorage trống | |
-| UI-CMN-04 | ✅ Đạt | Đăng xuất xóa token; trang cần đăng nhập chuyển về đăng nhập | |
-| UI-CMN-05 | ✅ Đạt | Khung 375 px: `scrollWidth` = 375, không phần tử nào tràn ngang, bộ lọc xếp dọc | [ảnh](evidence/ui/UI-CMN-05-giao-dien-dien-thoai.jpg) |
+| UI-CMN-01 | ✅ Đạt (vòng 2) | Backend không trả lời: trang chủ hiện "Chưa tải được danh sách đồ" và hộp báo lỗi, không trắng trang, không lỗi JS | |
+| UI-CMN-02 | ✅ Đạt (vòng 2) | `history.html` chuyển sang `login.html?next=%2Fpages%2Fhistory.html`, có câu "Bạn cần đăng nhập để tiếp tục." | |
+| UI-CMN-03 | ✅ Đạt (vòng 2, sau khi sửa BUG-03) | Vòng 1 đạt. Vòng 2, trước khi sửa: chạy lặp 10 lần thì 3 lần bị đưa về trang chủ, không báo hết phiên; token hết hạn khi đang sửa hồ sơ thì luôn về trang chủ. Xem **BUG-03**. Sau khi sửa: 10/10 lần về `login.html?expired=1&next=%2Fpages%2Fmy-posts.html`, có câu "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", localStorage trống | [trước](evidence/ui/UI-CMN-03-truoc-khi-sua-BUG-03.jpg), [sau](evidence/ui/UI-CMN-03-sau-khi-sua-BUG-03.jpg) |
+| UI-CMN-04 | ✅ Đạt (vòng 2) | Đăng xuất xóa token; mở `my-requests.html` bị chuyển sang đăng nhập | |
+| UI-CMN-05 | ✅ Đạt (vòng 2) | Khung 375 × 812: `scrollWidth` = 375 | [vòng 1](evidence/ui/UI-CMN-05-giao-dien-dien-thoai.jpg), [vòng 2](evidence/ui/UI-CMN-05-dien-thoai-sau-khi-sua.jpg) |
 | UI-AUTH-01 | ✅ Đạt | "Mật khẩu nhập lại không khớp" dưới ô nhập lại | |
 | UI-AUTH-02 | ✅ Đạt | "Email đã được sử dụng" dưới ô Email | |
 | UI-AUTH-03 | ✅ Đạt | "Email hoặc mật khẩu không đúng" | [ảnh](evidence/ui/UI-AUTH-03-sai-mat-khau.jpg) |
@@ -55,19 +60,20 @@
 | UI-REQ-01 | ✅ Đạt | "Đã gửi yêu cầu. Yêu cầu đang chờ chủ bài duyệt." | [ảnh](evidence/ui/UI-REQ-01-gui-yeu-cau.jpg) |
 | UI-REQ-02 | ✅ Đạt | "Vui lòng chọn cách nhận đồ."; chọn vận chuyển rồi gửi thì thành công | |
 | UI-REQ-03 | ✅ Đạt | "Đã hủy", "Bên hủy: Người xin nhận", toast "Đã hủy yêu cầu." | [ảnh](evidence/ui/UI-REQ-03-yeu-cau-da-gui.jpg) |
-| UI-APR-01 | ✅ Đạt | Chuyển sang trang bàn giao, hiện SĐT, email của C | [ảnh](evidence/ui/UI-APR-01-chap-nhan-mo-trang-ban-giao.jpg) |
-| UI-APR-02 | ✅ Đạt | "Đã từ chối yêu cầu."; thẻ "Bị từ chối" kèm lý do | |
-| UI-HO-01 | ✅ Đạt | "Đã lưu thông tin bàn giao…" | |
-| UI-HO-02 | ✅ Đạt | "Đã hủy bàn giao. Món đồ đã mở lại để nhận yêu cầu.", có nút "Xét các yêu cầu còn chờ" | |
-| UI-HO-03 | ✅ Đạt | "Bàn giao thành công", hiện khung "Đánh giá người nhận" | [ảnh](evidence/ui/UI-HO-03-hoan-thanh-ban-giao-BUG-01.jpg) |
-| UI-HO-04 | ❌ Không đạt | Số cạnh "Lịch sử trao nhận" vẫn là 1 (đúng phải là 2); tải lại trang mới đúng. Xem **BUG-01** | [ảnh](evidence/ui/UI-HO-03-hoan-thanh-ban-giao-BUG-01.jpg) |
-| UI-HO-05 | ✅ Đạt | Có mục chờ đánh giá; lọc "Đã nhận" hiện trạng thái trống | [ảnh](evidence/ui/UI-HO-05-lich-su-va-cho-danh-gia.jpg) |
-| UI-NOTI-01 | ✅ Đạt | Chuông 1; "Lê Hoàng C muốn nhận…"; bấm mở `post-requests.html?postId=2`, chuông hết số | [ảnh](evidence/ui/UI-NOTI-01-chuong-thong-bao.jpg) |
-| UI-NOTI-02 | ✅ Đạt | 5 thông báo đúng câu chữ: bài bị ẩn, được đánh giá 5 sao, bàn giao hoàn thành, thông tin bàn giao thay đổi, yêu cầu được chấp nhận; đánh dấu tất cả thì chuông hết số | [ảnh](evidence/ui/UI-NOTI-02-danh-sach-thong-bao.jpg) |
-| UI-RVW-01 | ✅ Đạt | "Vui lòng chọn số sao"; bộ đếm "30 / 1000"; gửi xong "Bạn đã đánh giá…" | [ảnh](evidence/ui/UI-RVW-01-hop-thoai-danh-gia.jpg) |
+| UI-APR-01 | ✅ Đạt (vòng 2) | Chấp nhận > xác nhận: chuyển sang `handover.html?postId=…&accepted=1`, hiện SĐT, email của người nhận | [vòng 1](evidence/ui/UI-APR-01-chap-nhan-mo-trang-ban-giao.jpg), [vòng 2](evidence/ui/UI-APR-01-chap-nhan-sau-khi-sua.jpg) |
+| UI-APR-02 | ✅ Đạt (vòng 2) | "Đã từ chối yêu cầu."; thẻ "Bị từ chối" kèm lý do | [ảnh](evidence/ui/UI-APR-02-tu-choi-kem-ly-do.jpg) |
+| UI-HO-01 | ✅ Đạt (vòng 2) | Nhập 09:00 một ngày tới và "Cổng thư viện Tạ Quang Bửu" > Lưu: "Đã lưu thông tin bàn giao…"; API trả đúng 02:00 UTC (09:00 giờ Việt Nam) | [ảnh](evidence/ui/UI-HO-01-luu-thong-tin-ban-giao.jpg) |
+| UI-HO-02 | ✅ Đạt (vòng 2) | "Đã hủy bàn giao. Món đồ đã mở lại để nhận yêu cầu.", có nút "Xét các yêu cầu còn chờ". Kiểm thêm BUG-01: số chờ đánh giá trên menu tăng 1 → 2 ngay (frontend cũ: vẫn 1) | [ảnh](evidence/ui/UI-HO-02-huy-ban-giao-so-tang-ngay.jpg) |
+| UI-HO-03 | ✅ Đạt (vòng 2) | "Bàn giao thành công. Cảm ơn bạn đã sẻ chia!", hiện khung đánh giá người nhận | [vòng 1](evidence/ui/UI-HO-03-hoan-thanh-ban-giao-BUG-01.jpg), [vòng 2](evidence/ui/UI-HO-04-sau-khi-sua-BUG-01.jpg) |
+| UI-HO-04 | ✅ Đạt (vòng 2, sau khi sửa BUG-01) | Vòng 1: số vẫn là 1, phải tải lại trang (**BUG-01**). Vòng 2: số cạnh "Lịch sử trao nhận" tăng 1 → 2 ngay, không tải lại trang | [trước](evidence/ui/UI-HO-03-hoan-thanh-ban-giao-BUG-01.jpg), [sau](evidence/ui/UI-HO-04-sau-khi-sua-BUG-01.jpg) |
+| UI-HO-05 | ✅ Đạt (vòng 2) | Có mục chờ đánh giá; danh sách có lượt "Bạn cho"; lọc "Đã nhận" hiện "Chưa có lượt trao nhận nào" | [vòng 1](evidence/ui/UI-HO-05-lich-su-va-cho-danh-gia.jpg), [vòng 2](evidence/ui/UI-HO-05-lich-su-sau-khi-sua.jpg) |
+| UI-NOTI-01 | ✅ Đạt (vòng 2) | Chuông 1; "Lê Hoàng Cường muốn nhận…"; bấm mở `post-requests.html?postId=…`, chuông hết số | [vòng 1](evidence/ui/UI-NOTI-01-chuong-thong-bao.jpg), [vòng 2](evidence/ui/UI-NOTI-01-chuong-sau-khi-sua.jpg) |
+| UI-NOTI-02 | ✅ Đạt (vòng 2) | Chuông 5; đủ 5 loại, mới nhất trước: bài bị ẩn, được đánh giá 5 sao, bàn giao hoàn thành, thông tin bàn giao thay đổi, yêu cầu được chấp nhận; có thời gian tương đối; đánh dấu tất cả thì chuông hết số | [vòng 1](evidence/ui/UI-NOTI-02-danh-sach-thong-bao.jpg), [vòng 2](evidence/ui/UI-NOTI-02-du-loai-thong-bao-sau-khi-sua.jpg) |
+| UI-NOTI-03 | ✅ Đạt (vòng 2, sau khi sửa BUG-02) | Ca mới. Backend chạy UTC, hẹn 06:30 giờ Việt Nam. Trước khi sửa: chuông ghi "23:30 11/01/2027" trong khi trang Bàn giao ghi 06:30 12/1/27 (**BUG-02**). Sau khi sửa: chuông ghi "06:30 <đúng ngày>", khớp trang Bàn giao | [trước](evidence/ui/UI-NOTI-03-truoc-khi-sua-BUG-02.jpg), [sau](evidence/ui/UI-NOTI-03-sau-khi-sua-BUG-02.jpg), [trang Bàn giao](evidence/ui/UI-NOTI-03-trang-ban-giao-gio-dung.jpg) |
+| UI-RVW-01 | ✅ Đạt (vòng 1, kiểm lại phần số đếm ở vòng 2) | Vòng 1: "Vui lòng chọn số sao"; bộ đếm "30 / 1000"; gửi xong "Bạn đã đánh giá…". Vòng 2 (BUG-01): gửi đánh giá 5 sao, số chờ đánh giá trên menu giảm 2 → 1 ngay (frontend cũ: vẫn 2) | [vòng 1](evidence/ui/UI-RVW-01-hop-thoai-danh-gia.jpg), [vòng 2](evidence/ui/UI-RVW-01-gui-danh-gia-so-giam-ngay.jpg) |
 | UI-RVW-02 | ✅ Đạt | 5.0 sao, phân bố, bộ lọc, nhận xét; không có SĐT, email | [ảnh](evidence/ui/UI-RVW-02-ho-so-cong-khai.jpg) |
 | UI-RVW-03 | ✅ Đạt | "Không tìm thấy người dùng" | |
-| UI-ADM-01 | ✅ Đạt | "Bạn không có quyền quản trị" | |
+| UI-ADM-01 | ✅ Đạt (vòng 2) | "Bạn không có quyền quản trị", không hiện dữ liệu | |
 | UI-ADM-02 | ✅ Đạt | "Đã khóa tài khoản a@gmail.com."; hiện thời điểm, lý do, nút Mở khóa; bài của A biến khỏi trang chủ | [ảnh](evidence/ui/UI-ADM-02-quan-ly-nguoi-dung.jpg) |
 | UI-ADM-03 | ✅ Đạt | Nút "Ẩn bài" của bài đang giữ bị tắt, có giải thích | [ảnh](evidence/ui/UI-ADM-03-khong-an-bai-dang-ban-giao.jpg) |
 | UI-ADM-04 | ✅ Đạt | "Vui lòng nhập lý do"; có lý do: "Đã ẩn bài …" | |
@@ -76,3 +82,5 @@
 | UI-ADM-07 | ✅ Đạt | "Đã ẩn đánh giá."; thẻ "Bị ẩn" kèm thời điểm, lý do; hồ sơ C còn 0 đánh giá | |
 | UI-ADM-08 | ✅ Đạt | Đổi thành "sách vở" báo "Danh mục đã tồn tại"; đổi thành "Đồ chơi trẻ em" thành công, bộ lọc trang quản lý bài hiện tên mới | |
 | UI-ADM-09 | ✅ Đạt | "Đã hiển thị lại bài “Chuột máy tính có dây Logitech”.", bài về trang chủ; "Đã hiển thị lại đánh giá.", hồ sơ C về 5.0 sao, 1 đánh giá | |
+
+Nhật ký các lần chạy vòng 2: [evidence/ui-regression-run.log](evidence/ui-regression-run.log).
