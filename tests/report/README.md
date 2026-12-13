@@ -33,8 +33,8 @@ Vòng 2 thêm 15 ca:
 | Giao diện | UI-NOTI-03 | BUG-02 nhìn từ phía người dùng |
 
 **Kết luận:** hệ thống **đạt tiêu chí kết thúc kiểm thử** (mục 6.3 của kế hoạch) trên nhánh `fix/checklist9`.
-Cả ba lỗi tìm được (mức Trung bình) đã sửa và kiểm lại đạt; không có lỗi Nghiêm trọng hoặc Cao. Việc còn lại: mở PR,
-chờ CI xanh rồi merge vào `main`, sau đó chuyển ba lỗi sang **Đã đóng**.
+Cả ba lỗi tìm được (mức Trung bình) đã sửa và kiểm lại đạt; không có lỗi Nghiêm trọng hoặc Cao. Việc còn lại: PR #18
+(CI đã xanh) được review và merge vào `main`, sau đó chuyển ba lỗi sang **Đã đóng**.
 
 ## 2. Đối chiếu tiêu chí kết thúc
 
@@ -45,7 +45,7 @@ chờ CI xanh rồi merge vào `main`, sau đó chuyển ba lỗi sang **Đã đ
 | User story có ít nhất một test case đạt | 52/52 | 52/52 (bảng mục 4) | ✅ |
 | Lỗi Nghiêm trọng, Cao còn mở | 0 | 0 | ✅ |
 | Lỗi Trung bình, Thấp còn mở có ghi hướng xử lý | Có | Không còn lỗi mở: BUG-01, 02, 03 đã sửa, kiểm lại đạt | ✅ |
-| Bộ tự động đạt hết trên `main` | Có | 155 + 87 + 20 đều đạt trên nhánh `fix/checklist9`; CI chạy khi mở PR | ⏳ khi merge |
+| Bộ tự động đạt hết trên `main` | Có | 155 + 87 + 20 đều đạt trên nhánh `fix/checklist9`; CI trên PR #18 xanh ([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49147675528)) | ⏳ khi merge |
 
 ## 3. Lỗi
 
@@ -103,7 +103,7 @@ và giờ hẹn ghi trong thông báo (NOTI-15).
 
 | Rủi ro | Đề xuất |
 |---|---|
-| Ba bản sửa đang ở nhánh `fix/checklist9`, chưa vào `main` | Mở PR, chờ CI xanh (CI chạy Linux, giờ UTC, nên kiểm được cả BUG-02), merge |
+| Ba bản sửa đang ở PR #18, chưa vào `main` | CI đã xanh (chạy Linux, giờ UTC, nên kiểm được cả BUG-02); review rồi merge |
 | Phần lớn ca giao diện vẫn chạy tay | Vòng 2 đã tự động 17 ca bằng Playwright ([evidence/ui-scripts/](evidence/ui-scripts/)); có thể mở rộng cho các ca còn lại và đưa vào CI |
 | Đăng xuất không thu hồi token (OBS-05) | Chấp nhận ở phạm vi môn học; nếu cần, thêm `token_version` vào bảng `users` |
 | Chưa kiểm tải, nhiều người dùng cùng lúc ngoài các ca đồng thời có sẵn | Ngoài phạm vi môn học; ghi nhận |

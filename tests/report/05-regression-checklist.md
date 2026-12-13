@@ -80,7 +80,8 @@ Chỉ sửa một phần thì có thể chạy nhanh nhóm liên quan trước, 
 
 **A. Bộ tự động**
 
-- [ ] A1 CI trên PR: **chưa chạy**, vì nhánh chưa push. CI chạy khi mở PR.
+- [x] A1 CI trên PR #18: cả 2 job `backend` (`87 passed`, Linux, giờ UTC, PostgreSQL 16) và `frontend` (20/20)
+  đều xanh trên commit `6d3fb41` ([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49147675528))
 - [x] A2 pytest: `87 passed` (commit `fefd0e1`) ([nhật ký](evidence/pytest-run.log))
 - [x] A3 frontend: 20/20 ✓ (commit `405671e`) ([nhật ký](evidence/frontend-test-run.log))
 - [x] A4 test hệ thống: `155/155 test case đạt` (commit `fefd0e1`) ([kết quả](02-system-test-results.md))
