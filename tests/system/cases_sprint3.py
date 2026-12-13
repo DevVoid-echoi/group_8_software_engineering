@@ -564,3 +564,18 @@ def _(t: Ctx):
     t.expect(t.patch(f"/api/admin/reviews/{r['id']}/unhide", admin), 409, "Đánh giá này đang không bị ẩn")
     t.expect(t.patch("/api/admin/reviews/999999/hide", admin, json={"reason": "x"}), 404, "Không tìm thấy đánh giá")
 
+
+@case("ADM-17", "US14.1", "Đổi quyền trong database có hiệu lực ngay với token cũ",
+      pre="Quyền chỉ đổi được bằng SQL (không có API đổi quyền)",
+      steps=["Admin X gọi GET /api/admin/users", "UPDATE users SET role = 'user' cho X; X dùng token cũ gọi lại",
+             "User Y (token ghi role user) gọi GET /api/admin/users", "UPDATE role = 'admin' cho Y; Y gọi lại bằng token cũ"],
+      expected='200; 403 "Bạn không có quyền quản trị"; 403; 200: backend đọc quyền từ database, không đọc từ token',
+      kind="Phân quyền")
+def _(t: Ctx):
+    x, y = t.admin(), t.user()
+    t.expect(t.get("/api/admin/users", x), 200)
+    t.db.execute("UPDATE users SET role = 'user' WHERE id = %s", (x.id,))
+    t.expect(t.get("/api/admin/users", x), 403, "Bạn không có quyền quản trị")
+    t.expect(t.get("/api/admin/users", y), 403, "Bạn không có quyền quản trị")
+    t.db.execute("UPDATE users SET role = 'admin' WHERE id = %s", (y.id,))
+    t.expect(t.get("/api/admin/users", y), 200)

@@ -1,4 +1,11 @@
 """Test case Sprint 1: quy ước chung, tài khoản (US01–US03), danh mục, bài đăng (US04–US09)."""
+import base64
+import json
+from datetime import datetime, timedelta, timezone
+
+import jwt
+
+from app.core.config import get_settings
 from framework import PASSWORD, Ctx, case
 
 # ================= CHUNG =================
@@ -172,6 +179,64 @@ def _(t: Ctx):
     u = t.user()
     row = t.db.execute("SELECT password_hash FROM users WHERE id = %s", (u.id,)).fetchone()
     t.check(row["password_hash"].startswith("$2b$") and PASSWORD not in row["password_hash"], "Mật khẩu chưa băm")
+
+
+# Token tự ký bằng đúng secret của server, để thử token hết hạn và token bị sửa (AUTH-15…17).
+INVALID_SESSION = "Phiên đăng nhập không hợp lệ hoặc đã hết hạn"
+
+
+def _b64(data: dict) -> str:
+    return base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b"=").decode()
+
+
+def _sign(user_id: int, *, secret: str | None = None, **override) -> str:
+    s = get_settings()
+    now = datetime.now(timezone.utc)
+    payload = {"sub": str(user_id), "role": "user", "iat": now, "exp": now + timedelta(days=1), **override}
+    return jwt.encode(payload, secret or s.jwt_secret, algorithm=s.jwt_algorithm)
+
+
+def _bearer(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
+
+
+@case("AUTH-15", "US03", "Token thật nhưng đã hết hạn",
+      pre="Token ký đúng secret của server, exp sớm hơn hiện tại 1 giây",
+      steps=["GET /api/users/me với token còn hạn (đối chứng)", "GET /api/users/me với token đã hết hạn"],
+      expected='Token còn hạn: 200. Token hết hạn: 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn"',
+      kind="Bảo mật")
+def _(t: Ctx):
+    u = t.user()
+    t.expect(t.get("/api/users/me", headers=_bearer(_sign(u.id))), 200)
+    expired = _sign(u.id, exp=datetime.now(timezone.utc) - timedelta(seconds=1))
+    t.expect(t.get("/api/users/me", headers=_bearer(expired)), 401, INVALID_SESSION)
+
+
+@case("AUTH-16", "US03, US14.1", "Sửa nội dung token để mạo danh người khác hoặc lên admin",
+      pre="Có token thật của A",
+      steps=["Đổi sub trong token sang id của B, role thành admin, giữ nguyên chữ ký",
+             "GET /api/users/me", "GET /api/admin/users"],
+      expected='Cả hai 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn": chữ ký không khớp nội dung',
+      kind="Bảo mật")
+def _(t: Ctx):
+    a, b = t.user(), t.user()
+    header, payload, signature = a.token.split(".")
+    data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+    forged = f"{header}.{_b64({**data, 'sub': str(b.id), 'role': 'admin'})}.{signature}"
+    t.expect(t.get("/api/users/me", headers=_bearer(forged)), 401, INVALID_SESSION)
+    t.expect(t.get("/api/admin/users", headers=_bearer(forged)), 401, INVALID_SESSION)
+
+
+@case("AUTH-17", "US03", "Token ký bằng secret khác hoặc không có chữ ký",
+      steps=["GET /api/users/me với token ký bằng secret khác",
+             "GET /api/users/me với token alg = none, không có chữ ký"],
+      expected='Cả hai 401 "Phiên đăng nhập không hợp lệ hoặc đã hết hạn"', kind="Bảo mật")
+def _(t: Ctx):
+    u = t.user()
+    wrong = _sign(u.id, secret="khong-phai-secret-cua-server-0123456789")
+    unsigned = f"{_b64({'alg': 'none', 'typ': 'JWT'})}.{_b64({'sub': str(u.id), 'exp': 4102444800})}."
+    t.expect(t.get("/api/users/me", headers=_bearer(wrong)), 401, INVALID_SESSION)
+    t.expect(t.get("/api/users/me", headers=_bearer(unsigned)), 401, INVALID_SESSION)
 
 
 # ================= DANH MỤC =================
