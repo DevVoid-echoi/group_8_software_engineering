@@ -61,6 +61,6 @@ Chỉ sửa một phần thì có thể chạy nhanh nhóm liên quan trước, 
 
 ## E. Không được quên
 
-- [ ] Không commit `backend/.env`, `.claude/`
+- [ ] Không commit `backend/.env` (chứa mật khẩu database)
 - [ ] Không chạy test vào schema `public` của nhóm (bộ chạy tự tạo schema tạm; dòng đầu `evidence/system-test-run.log` ghi tên schema `system_…`)
 - [ ] Cập nhật [02-system-test-results.md](02-system-test-results.md) (bộ chạy tự ghi) và [README.md](README.md) của báo cáo nếu số liệu đổi
