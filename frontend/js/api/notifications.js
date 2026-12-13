@@ -1,6 +1,6 @@
 import { API_BASE } from '../config.js';
 import { getToken } from '../utils/storage.js';
-import { logout, isLockedError, redirectToLoginLocked } from '../utils/auth-guard.js';
+import { redirectToLoginExpired, isLockedError, redirectToLoginLocked } from '../utils/auth-guard.js';
 
 async function request(path, options = {}) {
   const token = getToken();
@@ -15,7 +15,8 @@ async function request(path, options = {}) {
 
   if (res.status === 401 || res.status === 403) {
     const data = await res.json().catch(() => ({}));
-    if (res.status === 401) logout();
+    // Hết phiên: như mọi trang khác, về đăng nhập kèm ?expired=1&next=… (không về trang chủ, BUG-03).
+    if (res.status === 401) redirectToLoginExpired();
     else if (isLockedError(res.status, data?.message)) redirectToLoginLocked();
     throw new Error(data?.message || 'Không có quyền truy cập');
   }
