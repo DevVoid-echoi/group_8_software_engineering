@@ -6,7 +6,7 @@ Báo cáo kết quả thực hiện [kế hoạch kiểm thử](../README.md) tr
 |---|---|---|
 | Ngày | 12/12/2026 | 13–14/12/2026 |
 | Người thực hiện | Lê Khánh Ngọc | Thái Sơn |
-| Mã nguồn | commit `84f65a5` trên `main` | nhánh `fix/checklist9` (từ `main` `db7f9e9`), commit cuối `405671e` |
+| Mã nguồn | commit `84f65a5` trên `main` | nhánh `fix/checklist9` (từ `main` `db7f9e9`), commit code cuối `405671e`; đã merge vào `main` qua PR #18 (commit `edff671`) |
 | Môi trường | Windows 11, Python 3.12, Node 24, Chromium; PostgreSQL Supabase (schema tạm riêng cho từng lần chạy) | macOS, Python 3.14, Node 26, Chromium headless (Playwright); backend chạy với `TZ=UTC` khi kiểm giao diện; PostgreSQL Supabase (schema tạm riêng cho từng lần chạy) |
 | Kết quả chính | 294/295 ca đạt, tìm ra BUG-01 | Thêm 15 ca; tìm ra BUG-02 (rà soát code), BUG-03 (chạy hồi quy); sửa cả ba lỗi; 310/310 ca đạt |
 
@@ -32,9 +32,9 @@ Vòng 2 thêm 15 ca:
 | pytest | `test_notification_time.py` (2 ca) | BUG-02 |
 | Giao diện | UI-NOTI-03 | BUG-02 nhìn từ phía người dùng |
 
-**Kết luận:** hệ thống **đạt tiêu chí kết thúc kiểm thử** (mục 6.3 của kế hoạch) trên nhánh `fix/checklist9`.
-Cả ba lỗi tìm được (mức Trung bình) đã sửa và kiểm lại đạt; không có lỗi Nghiêm trọng hoặc Cao. Việc còn lại: PR #18
-(CI đã xanh) được review và merge vào `main`, sau đó chuyển ba lỗi sang **Đã đóng**.
+**Kết luận:** hệ thống **đạt tiêu chí kết thúc kiểm thử** (mục 6.3 của kế hoạch) trên `main` (commit `edff671`, sau khi
+merge PR #18 ngày 14/12/2026). Cả ba lỗi tìm được (mức Trung bình) đã sửa, kiểm lại đạt và đã đóng; không có lỗi
+Nghiêm trọng hoặc Cao.
 
 ## 2. Đối chiếu tiêu chí kết thúc
 
@@ -44,16 +44,16 @@ Cả ba lỗi tìm được (mức Trung bình) đã sửa và kiểm lại đ�
 | Toàn bộ test case đạt | ≥ 95% | 100% (310/310) | ✅ |
 | User story có ít nhất một test case đạt | 52/52 | 52/52 (bảng mục 4) | ✅ |
 | Lỗi Nghiêm trọng, Cao còn mở | 0 | 0 | ✅ |
-| Lỗi Trung bình, Thấp còn mở có ghi hướng xử lý | Có | Không còn lỗi mở: BUG-01, 02, 03 đã sửa, kiểm lại đạt | ✅ |
-| Bộ tự động đạt hết trên `main` | Có | 155 + 87 + 20 đều đạt trên nhánh `fix/checklist9`; CI trên PR #18 xanh ([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49147675528)) | ⏳ khi merge |
+| Lỗi Trung bình, Thấp còn mở có ghi hướng xử lý | Có | Không còn lỗi mở: BUG-01, 02, 03 đã đóng | ✅ |
+| Bộ tự động đạt hết trên `main` | Có | 155 + 87 + 20 đều đạt trên nhánh `fix/checklist9`; PR #18 đã merge, mã nguồn `main` (commit `edff671`) giống hệt nhánh này; CI trên `main` xanh ([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49234408146)) | ✅ |
 
 ## 3. Lỗi
 
 | Mã | Tên | Mức độ | Phát hiện | Trạng thái |
 |---|---|---|---|---|
-| BUG-01 | Số lượt chờ đánh giá trên menu không cập nhật sau khi hoàn thành bàn giao | Trung bình | Vòng 1, UI-HO-04 | Đã sửa (Hoàng Huy, đưa vào nhánh từ PR #15), kiểm lại đạt |
-| BUG-02 | Giờ hẹn trong thông báo đổi bàn giao lệch 7 tiếng khi server không đặt giờ Việt Nam | Trung bình | Vòng 2, rà soát code | Đã sửa, kiểm lại đạt |
-| BUG-03 | Hết phiên đăng nhập có lúc bị đưa về trang chủ, không báo hết phiên, mất đường quay lại | Trung bình | Vòng 2, chạy hồi quy UI-CMN-03 | Đã sửa, kiểm lại đạt |
+| BUG-01 | Số lượt chờ đánh giá trên menu không cập nhật sau khi hoàn thành bàn giao | Trung bình | Vòng 1, UI-HO-04 | Đã đóng (Hoàng Huy sửa, đưa vào từ PR #15) |
+| BUG-02 | Giờ hẹn trong thông báo đổi bàn giao lệch 7 tiếng khi server không đặt giờ Việt Nam | Trung bình | Vòng 2, rà soát code | Đã đóng |
+| BUG-03 | Hết phiên đăng nhập có lúc bị đưa về trang chủ, không báo hết phiên, mất đường quay lại | Trung bình | Vòng 2, chạy hồi quy UI-CMN-03 | Đã đóng |
 
 Chi tiết, bước tái hiện, nguyên nhân, bằng chứng trước và sau khi sửa: [01-bug-report.md](01-bug-report.md).
 Ngoài ra có 6 ghi nhận không phải lỗi, đáng chú ý:
@@ -130,3 +130,4 @@ và giờ hẹn ghi trong thông báo (NOTI-15).
 | [04-automated-suites.md](04-automated-suites.md) | Kết quả pytest và test frontend |
 | [05-regression-checklist.md](05-regression-checklist.md) | Checklist kiểm thử hồi quy và nhật ký lần chạy |
 | [evidence/](evidence/) | Bằng chứng |
+| [checklist9_nhom8.xlsx](checklist9_nhom8.xlsx) | Bảng điền mục 9 "Báo cáo kiểm thử" của checklist môn học (đúng cột của file mẫu) |

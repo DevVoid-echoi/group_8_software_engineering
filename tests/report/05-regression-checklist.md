@@ -110,3 +110,6 @@ UI-NOTI-01, UI-APR-01, UI-HO-01, 03, 04, UI-RVW-01, UI-CMN-05.
 - [x] Không chạy vào schema `public`: test hệ thống chạy trên `system_1797178209_9080f3`; pytest và bộ giao diện
   chạy trên `pytest_…`; tất cả đã xóa sau khi chạy
 - [x] Cập nhật [02-system-test-results.md](02-system-test-results.md) (bộ chạy tự ghi) và [README.md](README.md)
+
+**Kết quả:** PR #18 merge vào `main` ngày 14/12/2026 (commit `edff671`), CI trên `main` xanh
+([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49234408146)). BUG-01, 02, 03 chuyển sang Đã đóng.
