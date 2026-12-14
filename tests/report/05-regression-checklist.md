@@ -13,9 +13,9 @@ Kiểm thử hồi quy: sau mỗi lần sửa code, chạy lại để chắc ph
 | # | Việc | Lệnh | Đạt khi |
 |---|---|---|---|
 | A1 | CI trên PR xanh | Xem tab Checks của PR | Cả 2 job `backend` và `frontend` xanh |
-| A2 | Test tích hợp backend | `cd backend; $env:PYTHONUTF8="1"; .venv\Scripts\python -m pytest -q` | `78 passed` (hoặc nhiều hơn nếu có test mới) |
+| A2 | Test tích hợp backend | `cd backend; $env:PYTHONUTF8="1"; .venv\Scripts\python -m pytest -q` | `87 passed` (hoặc nhiều hơn nếu có test mới) |
 | A3 | Hợp đồng API frontend | `cd frontend; npm run test:posts` | 20 dấu ✓, không có ✗ |
-| A4 | Test hệ thống | `$env:PYTHONUTF8="1"; backend\.venv\Scripts\python tests\system\run_system_tests.py` | `150/150 test case đạt` |
+| A4 | Test hệ thống | `$env:PYTHONUTF8="1"; backend\.venv\Scripts\python tests\system\run_system_tests.py` | `155/155 test case đạt` |
 | A5 | Schema dựng lại được từ đầu | A2, A4 tự dựng schema mới từ `schema.sql` | Không lỗi khi dựng schema |
 
 Chỉ sửa một phần thì có thể chạy nhanh nhóm liên quan trước, ví dụ sửa bàn giao:
@@ -55,12 +55,58 @@ Chỉ sửa một phần thì có thể chạy nhanh nhóm liên quan trước, 
 
 ## D. Kiểm riêng cho lỗi đã sửa
 
-| Lỗi | Sau khi merge bản sửa, chạy lại | Trạng thái |
+| Lỗi | Sau khi có bản sửa, chạy lại | Trạng thái |
 |---|---|---|
-| BUG-01 (PR #15) | UI-HO-03, **UI-HO-04**, UI-HO-02 (hủy bàn giao), UI-RVW-01 (gửi đánh giá thì số giảm ngay), UI-HO-05 | Chờ merge PR #15 |
+| BUG-01 (commit `a93b0ed`, lấy từ PR #15) | UI-HO-03, **UI-HO-04**, UI-HO-02 (hủy bàn giao), UI-RVW-01 (gửi đánh giá thì số giảm ngay), UI-HO-05 | ✅ Đạt 14/12/2026 trên `405671e` |
+| BUG-02 (commit `3b33a17`) | **NOTI-15**, `test_notification_time.py`, **UI-NOTI-03**, chạy với backend đặt `TZ=UTC`; nhóm HO, APR, NOTI, RVW, E2E | ✅ Đạt 13–14/12/2026 |
+| BUG-03 (commit `405671e`) | **UI-CMN-03** lặp 10 lần và trường hợp token hết hạn khi đang nhập dở; A3; UI-CMN-01, UI-NOTI-01, 02 | ✅ Đạt 14/12/2026 |
 
 ## E. Không được quên
 
 - [ ] Không commit `backend/.env` (chứa mật khẩu database)
 - [ ] Không chạy test vào schema `public` của nhóm (bộ chạy tự tạo schema tạm; dòng đầu `evidence/system-test-run.log` ghi tên schema `system_…`)
 - [ ] Cập nhật [02-system-test-results.md](02-system-test-results.md) (bộ chạy tự ghi) và [README.md](README.md) của báo cáo nếu số liệu đổi
+
+## F. Nhật ký các lần dùng checklist
+
+### Lần 1: 13–14/12/2026, sau khi sửa BUG-01, BUG-02, BUG-03
+
+| Mục | Giá trị |
+|---|---|
+| Người chạy | Thái Sơn |
+| Nhánh, commit | `fix/checklist9`, từ `main` `db7f9e9`; commit cuối `405671e` |
+| Code đã sửa | `frontend/js/components/header.js`, `review-dialog.js`, `pages/handover.js` (BUG-01); `backend/app/handovers/service.py` (BUG-02); `frontend/js/api/notifications.js` (BUG-03); thêm test |
+| Môi trường | macOS, Python 3.14.7, Node 26.11.0, Chromium headless; PostgreSQL Supabase, schema tạm cho từng bộ |
+
+**A. Bộ tự động**
+
+- [x] A1 CI trên PR #18: cả 2 job `backend` (`87 passed`, Linux, giờ UTC, PostgreSQL 16) và `frontend` (20/20)
+  đều xanh trên commit `6d3fb41` ([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49147675528))
+- [x] A2 pytest: `87 passed` (commit `fefd0e1`) ([nhật ký](evidence/pytest-run.log))
+- [x] A3 frontend: 20/20 ✓ (commit `405671e`) ([nhật ký](evidence/frontend-test-run.log))
+- [x] A4 test hệ thống: `155/155 test case đạt` (commit `fefd0e1`) ([kết quả](02-system-test-results.md))
+- [x] A5 schema dựng lại từ đầu: A2, A4 và bộ chạy giao diện đều dựng schema mới từ `schema.sql`, không lỗi
+
+A2, A4 chạy trên `fefd0e1`. Commit sau đó (`405671e`) chỉ sửa một file frontend nên không cần chạy lại hai bộ này.
+
+**B. Nhóm chạy lại theo phần code đã sửa** (giao diện chạy tự động bằng Playwright, [script](evidence/ui-scripts/),
+backend đặt `TZ=UTC`; kết quả ở [03-ui-test-results.md](03-ui-test-results.md) và
+[evidence/ui-regression-run.log](evidence/ui-regression-run.log))
+
+- [x] `backend/app/handovers`: nhóm HO, APR, NOTI, RVW, E2E nằm trong A4 (đạt); UI-HO-01…05, UI-APR-01, 02 đạt
+- [x] `frontend/js/components/header.js`: UI-CMN-01…05, UI-NOTI-01…03, UI-HO-04, UI-ADM-01 đạt
+- [x] `frontend/js/api/notifications.js`: A3, UI-CMN-01, 03 đạt. Không chạy lại UI-POST vì `frontend/posts/` không
+  dùng `api/notifications.js` (chỉ `header.js` dùng); phần header của các trang đã được UI-CMN, UI-NOTI kiểm
+- [x] `backend/tests`, `tests/system` (thêm test): nằm trong A2, A4
+
+**C. Kiểm nhanh trước demo:** không làm ở lần này (chưa phải buổi demo). Nhiều bước của C đã được kiểm trong mục B:
+UI-NOTI-01, UI-APR-01, UI-HO-01, 03, 04, UI-RVW-01, UI-CMN-05.
+
+**D. Lỗi đã sửa:** cả ba đạt (bảng mục D).
+
+**E. Không được quên**
+
+- [x] Không commit `backend/.env`
+- [x] Không chạy vào schema `public`: test hệ thống chạy trên `system_1797178209_9080f3`; pytest và bộ giao diện
+  chạy trên `pytest_…`; tất cả đã xóa sau khi chạy
+- [x] Cập nhật [02-system-test-results.md](02-system-test-results.md) (bộ chạy tự ghi) và [README.md](README.md)

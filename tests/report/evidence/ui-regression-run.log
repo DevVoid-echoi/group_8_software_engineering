@@ -1,0 +1,56 @@
+# Chạy lại ca giao diện: kiểm lại BUG-01, BUG-02, BUG-03 và kiểm thử hồi quy theo mục B của checklist (13–14/12/2026)
+# Người chạy: Thái Sơn. Công cụ: Playwright điều khiển Chromium headless, khung 1280x820 (UI-CMN-05: 375x812),
+#   trình duyệt đặt giờ Asia/Ho_Chi_Minh. Script: evidence/ui-scripts/.
+# Backend: uvicorn cổng 3001, biến môi trường TZ=UTC (giả lập máy chủ cloud/CI), schema PostgreSQL tạm
+#   pytest_<thời gian>_<mã> dựng từ schema.sql + seed.sql, xóa khi tắt. Không đụng schema public của nhóm.
+# Frontend: bản sao thư mục frontend/, chỉ đổi API_BASE sang cổng 3001, phục vụ bằng python -m http.server 5501.
+# Mỗi ca tự tạo dữ liệu mới qua API (đăng ký, đăng bài, gửi yêu cầu, chấp nhận...) rồi mới mở trình duyệt.
+# Ảnh: evidence/ui/
+
+
+== Lần 1: backend CHƯA sửa BUG-02 (commit a93b0ed), frontend đã sửa BUG-01
+  KHÔNG ĐẠT UI-NOTI-03 (chuông): Thông tin bàn giao "Nồi cơm điện Sharp 1.8L" đã thay đổi: nhận trực tiếp - 23:30 11/01/2027 - tại Cổng trường ĐHBK | mong đợi chứa "06:30 12/01/2027"
+  ĐẠT       UI-NOTI-03 (trang Bàn giao): trang Bàn giao hiện: 06:30 12/1/27
+  => 1/2 đạt
+
+== Lần 2: backend đã sửa BUG-02, frontend CHƯA sửa BUG-01 (header.js, handover.js, review-dialog.js lấy từ main db7f9e9)
+  ĐẠT       UI-NOTI-03 (chuông): Thông tin bàn giao "Nồi cơm điện Sharp 1.8L" đã thay đổi: nhận trực tiếp - 06:30 12/01/2027 - tại Cổng trường ĐHBK | mong đợi chứa "06:30 12/01/2027"
+  ĐẠT       UI-NOTI-03 (trang Bàn giao): trang Bàn giao hiện: 06:30 12/1/27
+  ĐẠT       UI-HO-03: Trang báo "Bàn giao thành công", hiện khung đánh giá người nhận
+  KHÔNG ĐẠT UI-HO-04: số cạnh "Lịch sử trao nhận": trước 1, sau khi xác nhận 1 (không tải lại trang)
+  KHÔNG ĐẠT UI-RVW-01: gửi đánh giá 5 sao: số từ 2 còn 2 (không tải lại trang)
+  KHÔNG ĐẠT UI-HO-02: hủy bàn giao: số từ 1 lên 1 (không tải lại trang)
+  => 3/6 đạt
+
+== Lần 3: frontend CHƯA sửa BUG-03 (commit fefd0e1)
+  KHÔNG ĐẠT UI-CMN-03 lặp 10 lần: token sai chữ ký, mở my-posts.html: 3 lần về index.html, 7 lần về login.html?expired=1; lần sai chuyển trang bởi /index.html (do logout@utils/auth-guard.js:41 < request@api/notifications.js:18)
+  KHÔNG ĐẠT UI-CMN-03 hết hạn khi đang nhập dở: token còn 15 giây, 01:07:33 đang sửa hồ sơ dở; 01:08:03 trang chuyển sang index.html (bởi /index.html (do logout@utils/auth-guard.js:41 < request@api/notifications.js:18)); câu "Phiên đăng nhập đã hết hạn": không
+  => 0/2 đạt
+
+== Lần 4: frontend đã sửa BUG-03 (notifications.js như commit 405671e)
+  ĐẠT       UI-CMN-03 lặp 10 lần: token sai chữ ký, mở my-posts.html: 10 lần về login.html?expired=1
+  ĐẠT       UI-CMN-03 hết hạn khi đang nhập dở: token còn 15 giây, 01:08:31 đang sửa hồ sơ dở; 01:09:02 trang chuyển sang login.html?expired=1&next=%2Fpages%2Fprofile.html (bởi /pages/login.html?expired=1&next=%2Fpages%2Fprofile.html (do redirectToLoginExpired@utils/auth-guard.js:28 < request@api/notifications.js:19)); câu "Phiên đăng nhập đã hết hạn": có
+  => 2/2 đạt
+
+== Lần 5 (lần cuối): toàn bộ ca cần chạy lại, code cuối cùng commit 405671e
+  ĐẠT       UI-NOTI-03 (chuông): Thông tin bàn giao "Nồi cơm điện Sharp 1.8L" đã thay đổi: nhận trực tiếp - 06:30 13/01/2027 - tại Cổng trường ĐHBK | mong đợi chứa "06:30 13/01/2027"
+  ĐẠT       UI-NOTI-03 (trang Bàn giao): trang Bàn giao hiện: 06:30 13/1/27
+  ĐẠT       UI-HO-03: Trang báo "Bàn giao thành công", hiện khung đánh giá người nhận
+  ĐẠT       UI-HO-04: số cạnh "Lịch sử trao nhận": trước 1, sau khi xác nhận 2 (không tải lại trang)
+  ĐẠT       UI-RVW-01: gửi đánh giá 5 sao: số từ 2 còn 1 (không tải lại trang)
+  ĐẠT       UI-HO-02: hủy bàn giao: số từ 1 lên 2 (không tải lại trang)
+  ĐẠT       UI-CMN-01: backend không trả lời: trang chủ hiện "Chưa tải được danh sách đồ", không trắng trang
+  ĐẠT       UI-CMN-02: chuyển sang login.html?next=%2Fpages%2Fhistory.html, có câu "Bạn cần đăng nhập để tiếp tục."
+  ĐẠT       UI-CMN-03: token sai chữ ký: chuyển sang login.html?expired=1&next=%2Fpages%2Fmy-posts.html, báo hết phiên, localStorage còn token=null, user=null
+  ĐẠT       UI-CMN-04: bấm "Đăng xuất": token=null; mở my-requests.html bị chuyển sang trang đăng nhập
+  ĐẠT       UI-CMN-05: khung 375 × 812: scrollWidth = 375
+  ĐẠT       UI-ADM-01: người thường mở admin-users.html: "Bạn không có quyền quản trị", 0 dòng dữ liệu
+  ĐẠT       UI-NOTI-01: chuông 1; "Lê Hoàng Cường muốn nhận "Máy tính bỏ túi Casio fx-580""; bấm mở post-requests.html?postId=19; số trên chuông đã mất
+  ĐẠT       UI-NOTI-02: chuông 5; 5 thông báo, mới nhất trước: "Bài "Sách tiếng Anh cũ" đã bị quản trị viên ẩn. Lý do: Nội dung không phù hợp" (Vừa xong); "Phan Văn Bảo đã đánh giá bạn 5 sao" (Vừa xong); "Bàn giao "Đèn bàn học LED" đã hoàn thành. Hãy đánh giá người cho!" (Vừa xong); "Thông tin bàn giao "Đèn bàn học LED" đã thay đổi: nhận trực tiếp - tại Thư viện Tạ Quang Bửu" (Vừa xong); "Yêu cầu nhận "Đèn bàn học LED" của bạn đã được chấp nhận" (Vừa xong); đánh dấu tất cả thì số trên chuông mất
+  ĐẠT       UI-HO-01: "Đã lưu thông tin bàn giao…"; API trả meetingTime=2026-12-21T02:00:00Z, địa điểm "Cổng thư viện Tạ Quang Bửu" (handover 13)
+  ĐẠT       UI-HO-05: mục "Chờ đánh giá" có lượt vừa xong; danh sách có lượt "Bạn cho"; lọc "Đã nhận" hiện "Chưa có lượt trao nhận nào"
+  ĐẠT       UI-APR-01: chuyển sang handover.html?postId=24; thấy SĐT có, email có
+  ĐẠT       UI-APR-02: "Đã từ chối yêu cầu."; thẻ yêu cầu chuyển "Bị từ chối" và hiện lý do
+  => 18/18 đạt
+
+  Không có lỗi JS chưa bắt trên mọi trang đã mở (theo dõi sự kiện pageerror).

@@ -212,16 +212,37 @@ function activityNav(here) {
   for (const [href, label] of links) {
     const link = el('a', { href }, label);
     if (here === href || (href === ROUTES.adminUsers && /\/admin-[a-z]+\.html$/.test(here))) link.setAttribute('aria-current', 'page');
-    if (href === ROUTES.history) addPendingReviewCount(link);
+    if (href === ROUTES.history) trackPendingReviewCount(link);
     bar.append(link);
   }
   return bar;
 }
 
-/** Số lượt chờ đánh giá cạnh "Lịch sử trao nhận" (US12.5), để người dùng biết còn lượt cần đánh giá. */
-async function addPendingReviewCount(link) {
+// ---------- Số lượt chờ đánh giá cạnh "Lịch sử trao nhận" (US12.5) ----------
+
+const PENDING_REVIEWS_CHANGED = 'pending-reviews-changed';
+let pendingReviewLink = null;  // link "Lịch sử trao nhận" của header đang hiển thị
+
+/**
+ * Gọi sau thao tác làm đổi số lượt chờ đánh giá (vừa gửi đánh giá, vừa hoàn thành hoặc hủy bàn giao),
+ * để số trên menu cập nhật ngay mà không phải tải lại trang.
+ */
+export function refreshPendingReviewCount() {
+  window.dispatchEvent(new Event(PENDING_REVIEWS_CHANGED));
+}
+
+function trackPendingReviewCount(link) {
+  if (!pendingReviewLink) {  // chỉ đăng ký một lần, kể cả khi trang vẽ lại header
+    window.addEventListener(PENDING_REVIEWS_CHANGED, () => showPendingReviewCount(pendingReviewLink));
+  }
+  pendingReviewLink = link;
+  showPendingReviewCount(link);
+}
+
+async function showPendingReviewCount(link) {
   try {
     const { pagination } = await listPendingReviews({ page: 1, limit: 1 });
+    link.querySelector('.nav-count')?.remove();
     if (!pagination.total) return;
     const count = el('span', { class: 'nav-count', 'aria-label': `${pagination.total} lượt chờ đánh giá`,
       title: `${pagination.total} lượt chờ đánh giá` }, String(pagination.total));

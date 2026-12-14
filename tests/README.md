@@ -10,9 +10,9 @@ Kết quả thực hiện kế hoạch này nằm ở [Báo cáo kiểm thử](r
 | Mục trong checklist | File | Nội dung |
 |---|---|---|
 | Test plan | `tests/README.md` (file này) | Phạm vi, cách kiểm thử, môi trường, tiêu chí, rủi ro, lịch |
-| Functional test case | [cases/02-system-test-cases.md](cases/02-system-test-cases.md) | 150 ca chức năng, phân quyền, bảo mật, ràng buộc DB, E2E, chạy tự động |
-| UI test case | [cases/01-ui-test-cases.md](cases/01-ui-test-cases.md) | 47 ca giao diện, chạy tay trên trình duyệt |
-| Integration test case | [cases/03-integration-test-cases.md](cases/03-integration-test-cases.md) | 78 test pytest (API + DB thật), 8 ca ràng buộc DB, 20 kiểm tra hợp đồng API của frontend |
+| Functional test case | [cases/02-system-test-cases.md](cases/02-system-test-cases.md) | 155 ca chức năng, phân quyền, bảo mật, ràng buộc DB, E2E, chạy tự động |
+| UI test case | [cases/01-ui-test-cases.md](cases/01-ui-test-cases.md) | 48 ca giao diện, chạy tay trên trình duyệt |
+| Integration test case | [cases/03-integration-test-cases.md](cases/03-integration-test-cases.md) | 87 test pytest (API + DB thật), 8 ca ràng buộc DB, 20 kiểm tra hợp đồng API của frontend |
 | Test scenario | [cases/02-system-test-cases.md#e2e-kịch-bản-end-to-end-sprint-13](cases/02-system-test-cases.md#e2e-kịch-bản-end-to-end-sprint-13) | 4 kịch bản end-to-end đi qua nhiều chức năng |
 | Test data | [data/README.md](data/README.md) | Tài khoản, bài đăng mẫu, dữ liệu biên, cách dựng và dọn |
 | Báo cáo kiểm thử | [report/README.md](report/README.md) | Tổng hợp kết quả, đánh giá tiêu chí kết thúc, kết luận |
@@ -72,8 +72,8 @@ Kết quả thực hiện kế hoạch này nằm ở [Báo cáo kiểm thử](r
 |---|---|---|---|
 | Tích hợp (API + DB) | Mỗi API gọi qua HTTP vào backend thật, ghi vào PostgreSQL thật | `pytest` (backend/tests) | Người làm feature, mỗi lần sửa code; CI tự chạy mỗi lần push |
 | Hợp đồng frontend | Lớp gọi API của frontend xử lý đúng 400/401/403/404, lỗi mạng, token cũ | Node (`npm run test:posts`) | CI mỗi lần push |
-| Hệ thống | 150 test case theo user story: chức năng, phân quyền, bảo mật, ràng buộc DB, E2E | `tests/system/run_system_tests.py` | Người phụ trách kiểm thử, trước mỗi lần merge lớn và trước demo |
-| Giao diện | 47 test case thao tác trên trình duyệt như người dùng thật | Trình duyệt Chromium, chạy tay | Người phụ trách kiểm thử, trước demo |
+| Hệ thống | 155 test case theo user story: chức năng, phân quyền, bảo mật, ràng buộc DB, E2E | `tests/system/run_system_tests.py` | Người phụ trách kiểm thử, trước mỗi lần merge lớn và trước demo |
+| Giao diện | 48 test case thao tác trên trình duyệt như người dùng thật | Trình duyệt Chromium, chạy tay | Người phụ trách kiểm thử, trước demo |
 | Chấp nhận | Kịch bản demo 12 bước ([demo.md](../docs/increment/demo.md)) | Trình duyệt | Cả nhóm, buổi demo |
 
 ### 4.2. Kỹ thuật thiết kế test case
@@ -169,7 +169,7 @@ Nhờ vậy mỗi lần chạy cũng kiểm luôn file `schema.sql` trong repo.
 ## 10. Cách chạy
 
 ```powershell
-# 1. Test tích hợp backend (78 test, cần backend/.env)
+# 1. Test tích hợp backend (87 test, cần backend/.env)
 cd backend
 $env:PYTHONUTF8 = "1"; .venv\Scripts\python -m pytest -q
 
@@ -177,7 +177,7 @@ $env:PYTHONUTF8 = "1"; .venv\Scripts\python -m pytest -q
 cd ..\frontend
 npm run test:posts
 
-# 3. Test hệ thống (150 ca); ghi kết quả vào tests/report/
+# 3. Test hệ thống (155 ca); ghi kết quả vào tests/report/
 cd ..
 $env:PYTHONUTF8 = "1"; backend\.venv\Scripts\python tests\system\run_system_tests.py
 #    chỉ chạy vài nhóm:      ... run_system_tests.py --only AUTH,POST

@@ -1,5 +1,5 @@
 """Nghiệp vụ bàn giao (doc 8.15)."""
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from psycopg import Connection
 
@@ -23,6 +23,11 @@ NOT_PENDING = "Lượt bàn giao không còn ở trạng thái chờ bàn giao"
 PAST_TIME = "Thời gian không được ở trong quá khứ"
 GIVEN_REASON = "Món đồ đã được trao"
 
+# Giờ Việt Nam (UTC+7, không đổi giờ theo mùa) để ghi giờ hẹn vào câu thông báo (doc 8.21, mẫu "08:00 25/11/2026").
+# Không dùng giờ của máy chạy server: máy chủ cloud, Docker, CI thường đặt UTC, sẽ ghi lệch 7 tiếng (BUG-02).
+# Không dùng ZoneInfo("Asia/Ho_Chi_Minh") vì Windows cần cài thêm gói tzdata.
+VN_TZ = timezone(timedelta(hours=7))
+
 
 def _is_party(handover: dict, user: dict) -> bool:
     return user["id"] in (handover["giver_id"], handover["receiver_id"])
@@ -38,7 +43,7 @@ def _get(conn: Connection, handover_id: int) -> dict:
 def _format_handover_detail(method: str, m_time: datetime | None, m_loc: str | None) -> str:
     parts = ["nhận trực tiếp" if method == "direct" else "giao hàng"]
     if m_time is not None:
-        parts.append(m_time.astimezone().strftime("%H:%M %d/%m/%Y"))
+        parts.append(m_time.astimezone(VN_TZ).strftime("%H:%M %d/%m/%Y"))
     if m_loc:
         parts.append(f"tại {m_loc}")
     return " - ".join(parts)
