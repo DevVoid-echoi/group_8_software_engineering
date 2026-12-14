@@ -1,0 +1,25 @@
+# Chỉ gửi vào Docker những gì Dockerfile cần.
+
+# Không bao giờ đưa secret vào image
+**/.env
+**/.env.*
+!**/.env.example
+
+**/.git
+.github
+**/.DS_Store
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/node_modules
+**/*.md
+.vscode
+
+# Tài liệu, báo cáo kiểm thử, ảnh bằng chứng, file nộp: image không cần
+docs
+tests
+Check_list
+
+# Trừ 2 file docs mà backend/tests/test_docs.py đối chiếu (chỉ chép vào stage test)
+!docs/api-sprint2.md
+!docs/api-sprint3-reviews.md

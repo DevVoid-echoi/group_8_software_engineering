@@ -1,0 +1,148 @@
+# CD: mỗi lần push lên nhánh deploy (hoặc bấm Run workflow trong tab Actions):
+#   1. image    : build image Docker, chạy pytest ngay trong image trên PostgreSQL 16 tạm của GitHub,
+#                 rồi chạy thử container deploy thật (frontend + API) bằng deploy/smoke-test.sh.
+#   2. frontend : test hợp đồng API của frontend.
+#   3. deploy   : cả hai đạt thì gọi Deploy Hook của Render, chờ đến khi web chạy đúng commit vừa push
+#                 và kiểm tra lại web thật bằng deploy/smoke-test.sh.
+# Bước 3 cần secret RENDER_DEPLOY_HOOK_URL và variable APP_URL, xem deploy/README.md.
+# Chưa có secret thì bước 1, 2 vẫn chạy, bước 3 chỉ báo cảnh báo và bỏ qua.
+name: CD
+
+on:
+  push:
+    branches: [deploy]
+  workflow_dispatch:
+
+# Push liên tiếp thì hủy lần chạy cũ, chỉ deploy commit mới nhất.
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build image và test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Biến môi trường cho container (DB tạm của CI, không phải Supabase)
+        run: |
+          cat > ci.env <<'EOF'
+          POSTGRES_HOST=localhost
+          POSTGRES_PORT=5432
+          POSTGRES_DB=postgres
+          POSTGRES_USER=postgres
+          POSTGRES_PASSWORD=postgres
+          POSTGRES_SSLMODE=disable
+          JWT_SECRET=ci-only-secret-not-used-anywhere-else-0123456789
+          EOF
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image test
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: test
+          tags: cho-nhan:test
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build image deploy
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          tags: cho-nhan:latest
+          load: true
+          build-args: GIT_COMMIT=${{ github.sha }}
+          cache-from: type=gha
+
+      - name: pytest trong image
+        run: docker run --rm --network host --env-file ci.env cho-nhan:test
+
+      - name: Dựng bảng và danh mục mẫu cho lần chạy thử
+        run: >-
+          docker run --rm --network host -v "$PWD/database:/db:ro" -e PGPASSWORD=postgres postgres:16
+          psql -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -q -f /db/init.sql
+
+      - name: Chạy thử container deploy
+        run: |
+          docker run -d --name app --network host --env-file ci.env -e PORT=8000 cho-nhan:latest
+          for _ in $(seq 1 30); do
+            curl -fsS --max-time 3 http://localhost:8000/api/health >/dev/null 2>&1 && break
+            sleep 1
+          done
+          bash deploy/smoke-test.sh http://localhost:8000 "$GITHUB_SHA"
+
+      - name: Log container (khi có lỗi)
+        if: failure()
+        run: docker logs app || true
+
+  frontend:
+    name: Test frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm run test:posts
+
+  deploy:
+    name: Deploy lên Render
+    needs: [image, frontend]
+    if: github.ref == 'refs/heads/deploy'
+    runs-on: ubuntu-latest
+    env:
+      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gọi Deploy Hook của Render
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::Chưa có secret RENDER_DEPLOY_HOOK_URL nên chưa deploy. Xem deploy/README.md."
+            exit 0
+          fi
+          curl -fsS --max-time 30 -X POST "$HOOK" -o /dev/null
+          echo "Đã yêu cầu Render deploy commit ${GITHUB_SHA::7}."
+
+      - name: Chờ bản mới lên và kiểm tra web thật
+        if: env.HOOK != ''
+        run: |
+          if [ -z "$APP_URL" ]; then
+            echo "::warning::Chưa có variable APP_URL nên không kiểm tra được web sau khi deploy."
+            exit 0
+          fi
+          APP_URL="${APP_URL%/}"
+          # Render build lại image rồi mới chuyển sang bản mới, thường mất vài phút. Chờ tối đa 20 phút.
+          for i in $(seq 1 60); do
+            commit="$(curl -fsS --max-time 30 "$APP_URL/api/version" 2>/dev/null \
+              | python3 -c 'import json, sys; print(json.load(sys.stdin).get("commit") or "")' 2>/dev/null || true)"
+            if [ "$commit" = "$GITHUB_SHA" ]; then
+              echo "Web đã chạy commit ${GITHUB_SHA::7}."
+              bash deploy/smoke-test.sh "$APP_URL" "$GITHUB_SHA"
+              exit $?
+            fi
+            echo "Lần $i: web đang chạy commit '${commit:0:7}', chờ ${GITHUB_SHA::7}..."
+            sleep 20
+          done
+          echo "::error::Sau 20 phút web vẫn chưa chạy commit ${GITHUB_SHA::7}. Xem log deploy trên Render."
+          exit 1
