@@ -5,24 +5,25 @@ Lỗi tìm được qua hai vòng kiểm thử. Mức độ lỗi theo [kế ho�
 | Vòng | Ngày | Người thực hiện | Mã nguồn | Việc đã làm |
 |---|---|---|---|---|
 | 1 | 12/12/2026 | Lê Khánh Ngọc | commit `84f65a5` (`main`) | Chạy toàn bộ test hệ thống, pytest, frontend, giao diện; tìm ra BUG-01 |
-| 2 | 13–14/12/2026 | Thái Sơn | nhánh `fix/checklist9` (từ `main` `db7f9e9`) | Rà soát code backend, tìm ra BUG-02; sửa BUG-01, BUG-02; thêm test; kiểm thử lại và kiểm thử hồi quy, trong lúc đó tìm ra và sửa BUG-03 |
+| 2 | 13–14/12/2026 | Thái Sơn | nhánh `fix/checklist9` (từ `main` `db7f9e9`), đã merge vào `main` qua PR #18 (commit `edff671`) | Rà soát code backend, tìm ra BUG-02; sửa BUG-01, BUG-02; thêm test; kiểm thử lại và kiểm thử hồi quy, trong lúc đó tìm ra và sửa BUG-03 |
 
 ## Tổng hợp
 
 | Mã | Tên | Mức độ | Ưu tiên | Trạng thái | Phát hiện bởi |
 |---|---|---|---|---|---|
-| BUG-01 | Số lượt chờ đánh giá trên menu không cập nhật sau khi hoàn thành bàn giao | Trung bình | Trung bình | Đã sửa, kiểm lại đạt (chờ merge `fix/checklist9`) | UI-HO-04 |
-| BUG-02 | Giờ hẹn trong thông báo đổi bàn giao lệch 7 tiếng khi server không đặt giờ Việt Nam | Trung bình | Cao | Đã sửa, kiểm lại đạt (chờ merge `fix/checklist9`) | Rà soát code, NOTI-15 |
-| BUG-03 | Hết phiên đăng nhập có lúc bị đưa về trang chủ, không báo hết phiên, mất đường quay lại | Trung bình | Cao | Đã sửa, kiểm lại đạt (chờ merge `fix/checklist9`) | UI-CMN-03 (chạy hồi quy) |
+| BUG-01 | Số lượt chờ đánh giá trên menu không cập nhật sau khi hoàn thành bàn giao | Trung bình | Trung bình | Đã đóng | UI-HO-04 |
+| BUG-02 | Giờ hẹn trong thông báo đổi bàn giao lệch 7 tiếng khi server không đặt giờ Việt Nam | Trung bình | Cao | Đã đóng | Rà soát code, NOTI-15 |
+| BUG-03 | Hết phiên đăng nhập có lúc bị đưa về trang chủ, không báo hết phiên, mất đường quay lại | Trung bình | Cao | Đã đóng | UI-CMN-03 (chạy hồi quy) |
 
 | Mức độ | Mở | Đã có bản sửa | Đã đóng |
 |---|---|---|---|
 | Nghiêm trọng | 0 | 0 | 0 |
 | Cao | 0 | 0 | 0 |
-| Trung bình | 0 | 3 | 0 |
+| Trung bình | 0 | 0 | 3 |
 | Thấp | 0 | 0 | 0 |
 
-Ba lỗi chuyển sang **Đã đóng** khi nhánh `fix/checklist9` được merge vào `main` và CI xanh.
+Ba lỗi đã chuyển sang **Đã đóng** ngày 14/12/2026: PR #18 merge vào `main` (commit `edff671`), CI trên `main`
+xanh ([lần chạy](https://github.com/DevVoid-echoi/group_8_software_engineering/actions/runs/49234408146)).
 
 BUG-02, BUG-03 có ưu tiên Cao dù mức độ chỉ Trung bình. BUG-02 chỉ hiện ra khi chạy trên máy chủ thật (thường đặt
 giờ UTC) nên phải sửa trước khi triển khai. BUG-03 làm ca ưu tiên Cao UI-CMN-03 lúc đạt lúc không, chặn tiêu chí
@@ -40,7 +41,7 @@ kết thúc kiểm thử.
 | Môi trường | Windows 11, Chromium, frontend `localhost:5500`, backend `localhost:3000`, dữ liệu mẫu, commit `84f65a5` |
 | Người phát hiện | Lê Khánh Ngọc (vòng 1) |
 | Người sửa | Hoàng Huy, commit `ac2de7b` (PR #15). PR #15 bị đóng mà không merge, nên bản sửa được đưa vào nhánh `fix/checklist9` bằng cherry-pick, thành commit `a93b0ed`, vẫn ghi tác giả Hoàng Huy |
-| Trạng thái | Đã sửa, kiểm lại đạt ngày 13/12/2026 |
+| Trạng thái | Đã đóng ngày 14/12/2026 (sửa, kiểm lại đạt ngày 13/12/2026; merge vào `main` qua PR #18) |
 
 **Các bước tái hiện**
 
@@ -90,7 +91,7 @@ khi gửi đánh giá (`review-dialog.js`) và sau khi hoàn thành hoặc hủy
 | Môi trường | Lỗi xảy ra khi máy chạy backend **không** đặt múi giờ UTC+7, ví dụ máy chủ cloud, Docker, GitHub Actions (mặc định UTC). Máy của nhóm đặt giờ Việt Nam nên không thấy. Tái hiện trên macOS, backend chạy với `TZ=UTC`, Chromium đặt giờ Việt Nam, commit `a93b0ed` |
 | Người phát hiện | Thái Sơn, khi rà soát code backend (vòng 2) |
 | Người sửa | Thái Sơn, commit `3b33a17` |
-| Trạng thái | Đã sửa, kiểm lại đạt ngày 13/12/2026 |
+| Trạng thái | Đã đóng ngày 14/12/2026 (sửa, kiểm lại đạt ngày 13/12/2026; merge vào `main` qua PR #18) |
 
 **Các bước tái hiện**
 
@@ -148,7 +149,7 @@ Nhật ký: [evidence/BUG-02-pytest-truoc-va-sau-khi-sua.log](evidence/BUG-02-py
 | Môi trường | macOS, Chromium headless, frontend cổng 5501, backend cổng 3001, commit `fefd0e1`. Lỗi có sẵn trên `main` từ khi thêm chức năng thông báo (Sprint 3), không do bản sửa BUG-01, BUG-02 gây ra |
 | Người phát hiện | Thái Sơn, khi chạy tự động lại UI-CMN-03 trong kiểm thử hồi quy (vòng 2). Vòng 1 ca này đạt vì lần đó gặp đúng thứ tự trả về |
 | Người sửa | Thái Sơn, commit `405671e` |
-| Trạng thái | Đã sửa, kiểm lại đạt ngày 14/12/2026 |
+| Trạng thái | Đã đóng ngày 14/12/2026 (sửa, kiểm lại đạt cùng ngày; merge vào `main` qua PR #18) |
 
 **Các bước tái hiện (cách 1, lần nào cũng xảy ra)**
 
