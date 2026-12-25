@@ -11,6 +11,7 @@ from app.receive_requests import repository
 from app.receive_requests.schemas import CreateRequestBody, RejectBody, RequestListQuery
 from app.users import repository as users_repo
 
+REQUESTER_LOCKED = "Tài khoản người xin nhận đã bị khóa, không thể chấp nhận yêu cầu"
 REQUEST_NOT_FOUND = "Không tìm thấy yêu cầu nhận đồ"
 OWN_POST = "Bạn không thể xin nhận món đồ của chính mình"
 POST_UNAVAILABLE = "Món đồ không còn ở trạng thái có thể nhận"
@@ -129,6 +130,8 @@ def accept_request(conn: Connection, user: dict, request_id: int) -> dict:
                 raise ApiError(409, REVIEW_NOT_PENDING)
             if post["status"] != "available" or post["deleted_at"] or post["hidden_at"]:
                 raise ApiError(409, POST_UNAVAILABLE)
+            if users_repo.get_by_id(conn, request["requester_id"])["status"] == "locked":
+                raise ApiError(409, REQUESTER_LOCKED)
             repository.set_accepted(conn, request_id)
             posts_repo.set_status(conn, post["id"], "reserved")
             handover_id = handovers_repo.create(

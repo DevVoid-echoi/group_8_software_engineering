@@ -42,3 +42,19 @@ def test_update_handover_locks_post_before_handover(client, make_user, db, post_
             other.execute("SELECT id FROM handovers WHERE id = %s FOR UPDATE", (handover_id,))  # bước 2
     thread.join(15)
     assert result["res"].status_code == 200, result["res"].text
+
+
+def test_cannot_accept_request_of_locked_user(client, make_user, db, post_payload):
+    _, owner_headers = make_user(full_name="Chủ Bài")
+    receiver, receiver_headers = make_user(full_name="Người Bị Khóa")
+    post = new_post(client, owner_headers, post_payload)
+    request = send_request(client, receiver_headers, post["id"]).json()["request"]
+    _, admin_headers = make_user(role="admin")
+    locked = client.patch(f"/api/admin/users/{receiver['id']}/lock", json={"reason": "Vi phạm"}, headers=admin_headers)
+    assert locked.status_code == 200, locked.text
+
+    res = client.patch(f"/api/requests/{request['id']}/accept", headers=owner_headers)
+
+    assert res.status_code == 409, res.text
+    status = db.execute("SELECT status FROM posts WHERE id = %s", (post["id"],)).fetchone()["status"]
+    assert status == "available"
