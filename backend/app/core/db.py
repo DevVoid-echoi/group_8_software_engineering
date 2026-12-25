@@ -5,8 +5,10 @@ Kết nối để autocommit: mỗi câu lệnh tự lưu ngay. Khi cần nhiề
 cùng thành công hoặc cùng thất bại thì bọc trong `with conn.transaction():`.
 """
 import logging
-from collections.abc import Iterator
+from collections.abc import AsyncIterator
 
+import anyio
+from fastapi.concurrency import run_in_threadpool
 from psycopg import Connection
 from psycopg.conninfo import make_conninfo
 from psycopg.rows import dict_row
@@ -16,7 +18,11 @@ from app.core.config import get_settings
 
 logger = logging.getLogger("app.db")
 
+POOL_MAX_SIZE = 5  # pooler gói free của Supabase giới hạn số kết nối
+POOL_TIMEOUT = 10  # chờ tối đa 10s để mượn được kết nối
+
 _pool: ConnectionPool | None = None
+_slots: anyio.Semaphore | None = None  # số request được giữ kết nối cùng lúc
 
 
 def _conninfo() -> str:
@@ -34,14 +40,15 @@ def _conninfo() -> str:
 
 
 def open_pool() -> None:
-    global _pool
+    global _pool, _slots
     if _pool is not None:
         return
+    _slots = anyio.Semaphore(POOL_MAX_SIZE)
     _pool = ConnectionPool(
         _conninfo(),
         min_size=1,
-        max_size=5,  # pooler gói free của Supabase giới hạn số kết nối
-        timeout=10,  # chờ tối đa 10s để mượn được kết nối
+        max_size=POOL_MAX_SIZE,
+        timeout=POOL_TIMEOUT,
         open=False,
         check=ConnectionPool.check_connection,  # bỏ kết nối đã bị Supabase cắt
         kwargs={
@@ -67,9 +74,25 @@ def close_pool() -> None:
         _pool = None
 
 
-def get_conn() -> Iterator[Connection]:
-    """Dependency của FastAPI: mượn một kết nối cho request hiện tại."""
+async def get_conn() -> AsyncIterator[Connection]:
+    """Dependency của FastAPI: mượn một kết nối cho request hiện tại.
+
+    Request chờ tới lượt ở event loop (không chiếm luồng), để các request đang giữ
+    kết nối luôn còn luồng trong threadpool chạy tiếp và trả kết nối.
+    """
     if _pool is None:
         raise RuntimeError("Pool chưa được mở (app chưa chạy lifespan).")
-    with _pool.connection() as conn:
-        yield conn
+    pool, slots = _pool, _slots
+    try:
+        with anyio.fail_after(POOL_TIMEOUT):
+            await slots.acquire()
+    except TimeoutError:
+        raise PoolTimeout(f"Không mượn được kết nối sau {POOL_TIMEOUT} giây") from None
+    try:
+        conn = await run_in_threadpool(pool.getconn)
+        try:
+            yield conn
+        finally:
+            pool.putconn(conn)
+    finally:
+        slots.release()

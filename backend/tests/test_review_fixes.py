@@ -58,3 +58,20 @@ def test_cannot_accept_request_of_locked_user(client, make_user, db, post_payloa
     assert res.status_code == 409, res.text
     status = db.execute("SELECT status FROM posts WHERE id = %s", (post["id"],)).fetchone()["status"]
     assert status == "available"
+
+
+def test_many_concurrent_requests_do_not_exhaust_pool(client):
+    """60 request đọc đồng thời (nhiều hơn 40 luồng của threadpool) đều phải trả 200."""
+    codes = []
+    barrier = threading.Barrier(60)
+
+    def call():
+        barrier.wait()
+        codes.append(client.get("/api/categories").status_code)
+
+    threads = [threading.Thread(target=call) for _ in range(60)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(60)
+    assert codes == [200] * 60
