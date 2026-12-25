@@ -76,9 +76,10 @@ def get_contact(conn: Connection, user: dict, handover_id: int) -> dict:
 
 def update_handover(conn: Connection, user: dict, handover_id: int, data: HandoverUpdateRequest) -> dict:
     with conn.transaction():
+        # Khóa theo thứ tự bài -> bàn giao như hủy/hoàn thành để không bị deadlock.
+        current = _get(conn, handover_id)
+        posts_repo.lock(conn, current["post_id"], include_deleted=True)
         handover = repository.lock(conn, handover_id)
-        if handover is None:
-            raise ApiError(404, HANDOVER_NOT_FOUND)
         if user["id"] != handover["giver_id"]:
             raise ApiError(403, NOT_GIVER_UPDATE)
         if handover["status"] != "pending":
