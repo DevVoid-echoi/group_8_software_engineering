@@ -3,7 +3,9 @@ import threading
 import time
 
 import psycopg
+import pytest
 
+from app.reviews.repository import rating_summary
 from tests.conftest import schema_conninfo
 from tests.test_sprint2 import accepted_flow, new_post, send_request
 
@@ -75,3 +77,21 @@ def test_many_concurrent_requests_do_not_exhaust_pool(client):
     for thread in threads:
         thread.join(60)
     assert codes == [200] * 60
+
+
+@pytest.mark.parametrize(
+    ("ratings", "expected"),
+    [([5, 4, 4, 4], 4.3), ([2, 1, 1, 1], 1.3), ([5, 4, 4], 4.3), ([5, 5], 5.0), ([], None)],
+)
+def test_rating_average_rounds_half_up(ratings, expected):
+    """Doc 8: điểm trung bình làm tròn 1 chữ số thập phân (4.25 -> 4.3)."""
+    rows = [{"rating": star, "n": ratings.count(star)} for star in set(ratings)]
+
+    class FakeConn:
+        def execute(self, *_args):
+            return self
+
+        def fetchall(self):
+            return rows
+
+    assert rating_summary(FakeConn(), 1)["average"] == expected

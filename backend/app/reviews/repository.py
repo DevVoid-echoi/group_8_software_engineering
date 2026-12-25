@@ -4,6 +4,8 @@ Người cho = posts.owner_id, người nhận = receive_requests.requester_id c
 giống handovers/repository.py: không lưu trùng ở bảng reviews ngoài reviewer_id, reviewee_id.
 Đánh giá bị admin ẩn có hidden_at khác NULL.
 """
+from decimal import ROUND_HALF_UP, Decimal
+
 from psycopg import Connection
 
 _REVIEW_SELECT = """
@@ -176,7 +178,10 @@ def rating_summary(conn: Connection, user_id: int) -> dict:
         distribution[str(row["rating"])] = row["n"]
     count = sum(distribution.values())
     total_stars = sum(int(star) * n for star, n in distribution.items())
-    average = round(total_stars / count, 1) if count else None
+    # round() của Python làm tròn kiểu "về số chẵn" (4.25 -> 4.2), nên dùng ROUND_HALF_UP.
+    average = None
+    if count:
+        average = float((Decimal(total_stars) / count).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
     return {"average": average, "count": count, "distribution": distribution}
 
 
