@@ -55,10 +55,6 @@ function getTargetUrl(notif) {
 }
 
 function createNotificationBell() {
-  const NOTIF_LIMIT = 12;
-  let currentPage = 1;
-  let loadedCount = 0;
-
   const wrapper = el('div', { class: 'notif-wrapper', style: 'position:relative;display:inline-block;margin-right:8px;' });
 
   const bellBtn = el('button', {
@@ -97,111 +93,61 @@ function createNotificationBell() {
     }
   };
 
-  const createNotifRow = (item) => {
-    const row = el('div', {
-      style: `padding:10px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;background:${item.isRead ? '#ffffff' : '#eff6ff'};`,
+  const loadDropdownList = async () => {
+    dropdown.replaceChildren();
+    const headerRow = el('div', {
+      style: 'display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f3f4f6;font-weight:600;',
     });
-    row.append(
-      el('div', { style: `font-size:13.5px;line-height:1.4;font-weight:${item.isRead ? '400' : '600'};` }, item.message),
-      el('div', { style: 'font-size:11.5px;color:#6b7280;margin-top:4px;' }, formatTimeAgo(item.createdAt)),
-    );
+    headerRow.append(el('span', {}, 'Thông báo'));
 
-    row.addEventListener('click', async () => {
-      if (!item.isRead) {
-        await markNotificationRead(item.id).catch(() => {});
-        item.isRead = true;
-        row.style.background = '#ffffff';
-        row.firstChild.style.fontWeight = '400';
-        refreshCount();
-      }
-      const url = getTargetUrl(item);
-      if (url) {
-        window.location.href = url;
-      }
+    const readAllBtn = el('button', {
+      type: 'button',
+      style: 'background:none;border:none;color:#2563eb;font-size:12px;cursor:pointer;',
+    }, 'Đánh dấu tất cả đã đọc');
+
+    readAllBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await markAllNotificationsRead();
+      updateBadge(0);
+      await loadDropdownList();
     });
-
-    return row;
-  };
-
-  const loadMoreBtn = el('button', {
-    type: 'button',
-    class: 'notif-load-more',
-    style: 'display:none;width:100%;padding:10px;background:#f9fafb;border:none;border-top:1px solid #f3f4f6;color:#2563eb;font-size:13px;font-weight:500;cursor:pointer;',
-  }, 'Xem thêm thông báo cũ');
-
-  let isLoadingMore = false;
-  loadMoreBtn.addEventListener('click', async (e) => {
-    e.stopPropagation();
-    if (isLoadingMore) return;
-    isLoadingMore = true;
-    loadMoreBtn.textContent = 'Đang tải...';
-    await loadDropdownList(currentPage + 1, true);
-    loadMoreBtn.textContent = 'Xem thêm thông báo cũ';
-    isLoadingMore = false;
-  });
-
-  const loadDropdownList = async (page = 1, append = false) => {
-    if (!append) {
-      currentPage = 1;
-      loadedCount = 0;
-      dropdown.replaceChildren();
-
-      const headerRow = el('div', {
-        style: 'display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #f3f4f6;font-weight:600;',
-      });
-      headerRow.append(el('span', {}, 'Thông báo'));
-
-      const readAllBtn = el('button', {
-        type: 'button',
-        style: 'background:none;border:none;color:#2563eb;font-size:12px;cursor:pointer;',
-      }, 'Đánh dấu tất cả đã đọc');
-
-      readAllBtn.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await markAllNotificationsRead();
-        updateBadge(0);
-        await loadDropdownList(1, false);
-      });
-      headerRow.append(readAllBtn);
-      dropdown.append(headerRow);
-      dropdown.append(loadMoreBtn);
-    }
+    headerRow.append(readAllBtn);
+    dropdown.append(headerRow);
 
     try {
-      const res = await fetchNotifications({ page, limit: NOTIF_LIMIT });
+      const res = await fetchNotifications({ page: 1, limit: 12 });
       updateBadge(res.unreadCount || 0);
 
-      const items = res.data || [];
-      if (!append && items.length === 0) {
-        loadMoreBtn.style.display = 'none';
-        dropdown.insertBefore(
-          el('div', { style: 'padding:20px;text-align:center;color:#6b7280;font-size:14px;' }, 'Chưa có thông báo nào'),
-          loadMoreBtn
-        );
+      if (!res.data || res.data.length === 0) {
+        dropdown.append(el('div', { style: 'padding:20px;text-align:center;color:#6b7280;font-size:14px;' }, 'Chưa có thông báo nào'));
         return;
       }
 
-      for (const item of items) {
-        dropdown.insertBefore(createNotifRow(item), loadMoreBtn);
-      }
-
-      currentPage = page;
-      loadedCount += items.length;
-
-      // Hiện nút "Xem thêm" nếu vẫn còn trang sau
-      const total = res.pagination?.total ?? res.total;
-      const hasMore = typeof total === 'number'
-        ? loadedCount < total
-        : items.length === NOTIF_LIMIT;
-      loadMoreBtn.style.display = hasMore ? 'block' : 'none';
-    } catch (err) {
-      if (!append) {
-        loadMoreBtn.style.display = 'none';
-        dropdown.insertBefore(
-          el('div', { style: 'padding:16px;color:#dc2626;font-size:13px;' }, err.message),
-          loadMoreBtn
+      for (const item of res.data) {
+        const row = el('div', {
+          style: `padding:10px 14px;border-bottom:1px solid #f3f4f6;cursor:pointer;background:${item.isRead ? '#ffffff' : '#eff6ff'};`,
+        });
+        row.append(
+          el('div', { style: `font-size:13.5px;line-height:1.4;font-weight:${item.isRead ? '400' : '600'};` }, item.message),
+          el('div', { style: 'font-size:11.5px;color:#6b7280;margin-top:4px;' }, formatTimeAgo(item.createdAt)),
         );
+
+        row.addEventListener('click', async () => {
+          if (!item.isRead) {
+            await markNotificationRead(item.id).catch(() => {});
+          }
+          const url = getTargetUrl(item);
+          if (url) {
+            window.location.href = url;
+          } else {
+            await loadDropdownList();
+          }
+        });
+
+        dropdown.append(row);
       }
+    } catch (err) {
+      dropdown.append(el('div', { style: 'padding:16px;color:#dc2626;font-size:13px;' }, err.message));
     }
   };
 
@@ -209,7 +155,7 @@ function createNotificationBell() {
     e.stopPropagation();
     const isOpen = dropdown.style.display === 'block';
     dropdown.style.display = isOpen ? 'none' : 'block';
-    if (!isOpen) await loadDropdownList(1, false);
+    if (!isOpen) await loadDropdownList();
   });
 
   document.addEventListener('click', (e) => {
@@ -278,8 +224,8 @@ const PENDING_REVIEWS_CHANGED = 'pending-reviews-changed';
 let pendingReviewLink = null;  // link "Lịch sử trao nhận" của header đang hiển thị
 
 /**
-- Gọi sau thao tác làm đổi số lượt chờ đánh giá (vừa gửi đánh giá, vừa hoàn thành hoặc hủy bàn giao),
-- để số trên menu cập nhật ngay mà không phải tải lại trang.
+ * Gọi sau thao tác làm đổi số lượt chờ đánh giá (vừa gửi đánh giá, vừa hoàn thành hoặc hủy bàn giao),
+ * để số trên menu cập nhật ngay mà không phải tải lại trang.
  */
 export function refreshPendingReviewCount() {
   window.dispatchEvent(new Event(PENDING_REVIEWS_CHANGED));
